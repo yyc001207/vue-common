@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { navItems as navs } from './router/nav'
 
 const route = useRoute()
-
-const navs = [
-  { name: 'home', label: '首页', to: '/' },
-  { name: 'demo', label: '组件示例', to: '/demo' },
-  { name: 'search-form', label: '搜索表单', to: '/search-form' },
-]
 
 const activeName = computed(() => route.name)
 </script>

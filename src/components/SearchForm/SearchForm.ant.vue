@@ -266,6 +266,7 @@ function rangeValue(field: SearchField): [string, string] | undefined {
             v-else
             :value="rangeValue(field)"
             value-format="YYYY-MM-DD"
+            separator="至"
             style="width: 100%"
             @update:value="updateValue(field.name, $event)"
           />

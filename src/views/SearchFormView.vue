@@ -2,113 +2,46 @@
 import { ref } from 'vue'
 import SearchFormAnt from '../components/SearchForm/SearchForm.ant.vue'
 import SearchFormElement from '../components/SearchForm/SearchForm.element.vue'
-import type { SearchField, SearchFormValues } from '../components/SearchForm/types'
-
-const fields: SearchField[] = [
-  {
-    name: 'keyword',
-    label: '关键词',
-    type: 'input',
-    placeholder: '请输入姓名或手机号',
-  },
-  {
-    name: 'status',
-    label: '客户状态',
-    type: 'select',
-    options: [
-      { label: '启用', value: 'enabled' },
-      { label: '停用', value: 'disabled' },
-    ],
-  },
-  {
-    name: 'department',
-    label: '所属业务部门',
-    type: 'select',
-    options: [
-      { label: '研发部', value: 'rd' },
-      { label: '产品部', value: 'product' },
-      { label: '设计部', value: 'design' },
-    ],
-  },
-  {
-    name: 'owner',
-    label: '负责人手机号码',
-    type: 'input',
-    placeholder: '请输入手机号',
-  },
-  {
-    name: 'industry',
-    label: '客户所属行业',
-    type: 'select',
-    loadOptions: async () => {
-      // 模拟异步接口，600ms 后返回下拉选项
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, 600)
-      })
-      return [
-        { label: '互联网', value: 'internet' },
-        { label: '制造业', value: 'manufacturing' },
-        { label: '金融', value: 'finance' },
-        { label: '教育', value: 'education' },
-      ]
-    },
-  },
-  {
-    name: 'source',
-    label: '客户来源渠道',
-    type: 'select',
-    options: [
-      { label: '官网', value: 'website' },
-      { label: '推荐', value: 'referral' },
-      { label: '广告', value: 'advertisement' },
-      { label: '其他', value: 'other' },
-    ],
-  },
-  {
-    name: 'level',
-    label: '客户等级',
-    type: 'radio',
-    options: [
-      { label: '重要', value: 'important' },
-      { label: '普通', value: 'normal' },
-    ],
-  },
-  {
-    name: 'tags',
-    label: '客户标签',
-    type: 'checkbox',
-    options: [
-      { label: '高意向', value: 'high' },
-      { label: '已成交', value: 'deal' },
-      { label: '待跟进', value: 'follow' },
-    ],
-  },
-  {
-    name: 'amount',
-    label: '合同金额',
-    type: 'number',
-    placeholder: '请输入金额',
-  },
-  {
-    name: 'createdAt',
-    label: '创建日期',
-    type: 'date',
-  },
-  {
-    name: 'period',
-    label: '创建时间范围',
-    type: 'dateRange',
-  },
-  {
-    name: 'remark',
-    label: '备注',
-    type: 'textarea',
-    placeholder: '请输入备注',
-  },
-]
+import type {
+  SearchField,
+  SearchFieldOption,
+  SearchFormValues,
+} from '../components/SearchForm/types'
+import {
+  searchFormColumnOptions as columnOptions,
+  searchFormFields,
+} from './demo/searchFormConfig'
 
 const columns = ref(3)
-const columnOptions = [2, 3, 4]
+
+let industryOptionsTask: Promise<SearchFieldOption[]> | null = null
+
+/**
+ * 模拟异步获取客户所属行业选项。
+ * 缓存的 Promise 保证页面内只请求一次，两个表单实例共享同一份结果。
+ *
+ * @returns 行业选项
+ */
+function loadIndustryOptions(): Promise<SearchFieldOption[]> {
+  if (!industryOptionsTask) {
+    industryOptionsTask = new Promise((resolve) => {
+      setTimeout(() => {
+        resolve([
+          { label: '互联网', value: 'internet' },
+          { label: '制造业', value: 'manufacturing' },
+          { label: '金融', value: 'finance' },
+          { label: '教育', value: 'education' },
+        ])
+      }, 600)
+    })
+  }
+  return industryOptionsTask
+}
+
+/** 搜索字段配置，异步选项请求由页面统一发起并复用 */
+const fields: SearchField[] = searchFormFields.map((field) =>
+  field.name === 'industry' ? { ...field, loadOptions: loadIndustryOptions } : field,
+)
 
 const elementValues = ref<SearchFormValues>({ status: 'enabled' })
 const antValues = ref<SearchFormValues>({ status: 'enabled' })
@@ -158,7 +91,7 @@ function handleAntReset() {
     <header class="page-head">
       <h1>搜索表单</h1>
       <p class="muted">
-        同一份字段配置分别用 Element Plus 与 Ant Design Vue 实现，覆盖输入、数字、文本域、下拉、单选、多选、日期与日期范围；客户所属行业为异步选项（600ms）。
+        同一份字段配置分别用 Element Plus 与 Ant Design Vue 实现，覆盖输入、数字、文本域、下拉、单选、多选、日期与日期范围；客户所属行业为异步选项（600ms），请求由页面统一发起，两个表单共用一次结果。
       </p>
     </header>
 

@@ -1,16 +1,27 @@
-import { createApp } from 'vue'
-import Antd from 'ant-design-vue'
+import { createApp, h } from 'vue'
+import Antd, { ConfigProvider } from 'ant-design-vue'
 import ElementPlus from 'element-plus'
+import antZhCn from 'ant-design-vue/es/locale/zh_CN'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import 'ant-design-vue/dist/reset.css'
 import 'element-plus/dist/index.css'
 import './style.css'
 import App from './App.vue'
 import { router } from './router'
 import { pinia } from './stores'
+import { setupDayjsLocale } from './utils'
 
-const app = createApp(App)
+setupDayjsLocale()
 
-app.use(ElementPlus)
+/** 通过 ConfigProvider 统一 Ant Design Vue 的中文语言包 */
+const Root = {
+  name: 'AppRoot',
+  render: () => h(ConfigProvider, { locale: antZhCn }, { default: () => h(App) }),
+}
+
+const app = createApp(Root)
+
+app.use(ElementPlus, { locale: zhCn })
 app.use(Antd)
 app.use(pinia)
 app.use(router)
