@@ -47,7 +47,7 @@ const features = [
       <pre class="code"><code>pnpm install
 pnpm dev</code></pre>
       <p class="muted">
-        演示页同时注册 Element Plus 与 Ant Design Vue，两套 ConfirmDialog 实现可在同一页面分别调用。
+        演示页同时注册 Element Plus 与 Ant Design Vue，两套组件实现可在同一页面分别调用。
       </p>
     </section>
   </div>

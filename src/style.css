@@ -10,7 +10,7 @@
   --vc-shadow: 0 6px 20px rgba(31, 35, 41, 0.08);
   --vc-font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: var(--vc-font);
   font-size: 16px;
   line-height: 1.6;
@@ -20,19 +20,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --vc-color-text: #e6e8ea;
-    --vc-color-text-secondary: #a6abb2;
-    --vc-color-border: #33373d;
-    --vc-color-bg: #16181c;
-    --vc-color-surface: #1f2227;
-    --vc-color-primary: #7a9bff;
-    --vc-color-primary-soft: rgba(122, 155, 255, 0.16);
-    --vc-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-  }
 }
 
 *,

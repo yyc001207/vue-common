@@ -21,6 +21,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '组件示例' },
   },
   {
+    path: '/search-form',
+    name: 'search-form',
+    component: () => import('../views/SearchFormView.vue'),
+    meta: { title: '搜索表单' },
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/',
   },

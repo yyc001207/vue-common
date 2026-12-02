@@ -6,7 +6,8 @@
 
 - 双库独立实现：每个调用式组件或方法提供 `.element.ts` 与 `.ant.ts` 两份实现，不做统一入口封装。
 - 复制即用：实现文件只依赖对应 UI 库与同目录类型文件，不依赖全局注入、路径别名或项目状态。
-- 调用式组件示例：`ConfirmDialog` 分别封装 `ElMessageBox` 与 `Modal.confirm`，签名与返回值一致。
+- 调用式组件示例：`Modal` 基于 `ElDialog` / Ant Design Vue `Modal` 实现函数式弹框，支持 Promise 异步关闭、表单校验、异步删除加载与手动关闭。
+- 搜索表单：`SearchForm` 基于组件库 Form 与 Row/Col 栅格布局，支持输入框、下拉选择、日期字段与异步选项加载，通过 `columns` 控制每行字段数（1-4），处理标签对齐、字段换行与按钮靠右。
 - 工具方法：防抖、节流、深拷贝、日期格式化等统一收口到 `src/utils`。
 - 完整生态：Vue Router 路由、Pinia 状态管理、VueUse 组合式工具开箱即用。
 - 文档规范：`AGENTS.md` 约束开发行为，`docs/` 记录依赖与组件移植方式。
@@ -51,7 +52,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView` 在同一页面分别调用 `ConfirmDialog.element.ts` 与 `ConfirmDialog.ant.ts`，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView` 与 `SearchFormView` 分别并排演示 Modal 与 SearchForm 的两套实现，不需要环境变量切换。
 
 ## 目录结构
 
@@ -64,10 +65,14 @@ vue-common/
 │   └── favicon.svg
 ├── src/
 │   ├── components/            # 可复制的组件
-│   │   └── ConfirmDialog/     # 调用式确认弹框
+│   │   ├── Modal/             # 函数式弹框
+│   │   │   ├── types.ts
+│   │   │   ├── Modal.element.ts
+│   │   │   └── Modal.ant.ts
+│   │   └── SearchForm/        # 组件库 Form + Row/Col 搜索表单
 │   │       ├── types.ts
-│   │       ├── ConfirmDialog.element.ts
-│   │       └── ConfirmDialog.ant.ts
+│   │       ├── SearchForm.element.vue
+│   │       └── SearchForm.ant.vue
 │   ├── assets/                # 参与构建的资源（需 import 引入）
 │   ├── router/
 │   │   └── index.ts           # 路由表
@@ -76,8 +81,11 @@ vue-common/
 │   │   └── index.ts
 │   ├── utils/                 # 通用工具方法
 │   ├── views/                 # 页面组件
+│   │   ├── demo/
+│   │   │   └── UserForm.vue   # 弹框内嵌表单示例
 │   │   ├── HomeView.vue
-│   │   └── DemoView.vue
+│   │   ├── DemoView.vue
+│   │   └── SearchFormView.vue # 搜索表单专题展示页
 │   ├── App.vue                # 根组件与全局布局
 │   ├── main.ts                # 应用入口
 │   └── style.css              # 全局样式与主题变量
@@ -94,9 +102,9 @@ vue-common/
 
 ## 组件移植方式
 
-以 `ConfirmDialog` 为例：
+以 `Modal` 或 `SearchForm` 为例：
 
-1. 复制 `src/components/ConfirmDialog/types.ts` 与目标 UI 库对应的一个实现文件。
+1. 复制 `src/components/Modal/types.ts` 与目标 UI 库对应的一个实现文件，或复制 `SearchForm` 目录下对应实现与类型。
 2. 目标项目安装并注册对应 UI 库，引入对应样式。
 3. 放入目标项目组件目录，调整 `import` 路径即可调用。
 

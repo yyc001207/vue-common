@@ -7,6 +7,7 @@ const route = useRoute()
 const navs = [
   { name: 'home', label: '首页', to: '/' },
   { name: 'demo', label: '组件示例', to: '/demo' },
+  { name: 'search-form', label: '搜索表单', to: '/search-form' },
 ]
 
 const activeName = computed(() => route.name)

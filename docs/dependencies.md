@@ -53,16 +53,16 @@
 
 ### 双实现约定
 
-以 [src/components/ConfirmDialog](../src/components/ConfirmDialog) 为模板：
+以 [src/components/SearchForm](../src/components/SearchForm) 为模板：
 
 ```text
-ConfirmDialog/
+SearchForm/
 ├── types.ts                    # 对外参数类型，两份实现共用
-├── ConfirmDialog.element.ts    # Element Plus 实现
-└── ConfirmDialog.ant.ts        # Ant Design Vue 实现
+├── SearchForm.element.vue      # Element Plus 实现
+└── SearchForm.ant.vue          # Ant Design Vue 实现
 ```
 
-- 两份实现对外函数名、参数类型、返回值与异常行为必须一致，例如 `confirmDialog` 均返回 `Promise<boolean>`。
+- 两份实现对外函数名、参数类型、返回值与异常行为必须一致，例如 `openModal` 均返回同一套 `ModalHandle<T>`。
 - 实现文件只允许依赖：对应的 UI 库、同目录 `types.ts` 与该文件内的原生 API；禁止依赖项目内的全局注入、路径别名、store、环境变量或其他组件。
 - 禁止再创建一个统一入口切换两份实现；本工程的演示页在同一页面分别调用两份实现。
 - 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入，避免复制后重复引入或覆盖。
@@ -83,7 +83,7 @@ ConfirmDialog/
 ### 演示工程如何同时使用两个库
 
 - `src/main.ts` 同时注册 Element Plus 与 Ant Design Vue，并按 `ant-design-vue/dist/reset.css`、`element-plus/dist/index.css`、`src/style.css` 的顺序引入样式，保证项目主题样式最后生效。
-- `src/views/DemoView.vue` 直接引入两份 `ConfirmDialog` 实现，在同一页面分别调用，不做运行时切换。
+- `src/views/DemoView.vue` 与 `src/views/SearchFormView.vue` 分别引入两套实现，在同一页面并排演示，不做运行时切换。
 - 两个库同时安装只服务于演示工程；复制组件到其他项目时，目标项目只需安装对应的一份。
 - 如果后续引入第三套 UI 库，增加对应实现文件并在演示页补充调用即可，不引入统一适配层。
 
