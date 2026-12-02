@@ -8,6 +8,8 @@
 - 复制即用：实现文件只依赖对应 UI 库与同目录类型文件，不依赖全局注入、路径别名或项目状态。
 - 调用式组件示例：`Modal` 基于 `ElDialog` / Ant Design Vue `Modal` 实现函数式弹框，支持 Promise 异步关闭、表单校验、异步删除加载与手动关闭。
 - 搜索表单：`SearchForm` 基于组件库 Form 与 Row/Col 栅格布局，支持多种字段与异步选项，通过 `columns` 控制每行字段数（1-4）。
+- 查询表格：`QueryTable` 封装搜索区、工具栏、表格与分页，内部维护查询、分页、排序、列筛选与行选择状态，父组件只提供 `query` 方法与最终参数回调，并通过 ref 暴露 `refresh`、`reset`、`getParams`、`clearSelection`。单元格使用 `cell-列key` 插槽自定义，列配置 `filterField` 可把表头筛选与搜索区同名字段双向联动；开启 `fitHeight` 后表体按真实可用高度内部滚动。
+- 树形表格：`TreeTable` 基于 `ElTable` / `Table` 的树形能力渲染树数据；`src/utils/tree.ts` 提供 `listToTree`、`treeToList` 与 `dfsTree`。
 - 工具方法：防抖、节流、深拷贝、日期格式化等统一收口到 `src/utils`。
 - 完整生态：Vue Router 路由、Pinia 状态管理、VueUse 组合式工具开箱即用。
 - 文档规范：`AGENTS.md` 约束开发行为，`docs/` 记录依赖与组件移植方式。
@@ -52,7 +54,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView` 与 `SearchFormView` 分别并排演示 Modal 与 SearchForm 的两套实现，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal、SearchForm、QueryTable 与 TreeTable 的两套实现，不需要环境变量切换。
 
 ## 目录结构
 
@@ -69,10 +71,18 @@ vue-common/
 │   │   │   ├── types.ts
 │   │   │   ├── Modal.element.ts
 │   │   │   └── Modal.ant.ts
-│   │   └── SearchForm/        # 组件库 Form + Row/Col 搜索表单
+│   │   ├── SearchForm/        # 组件库 Form + Row/Col 搜索表单
+│   │   │   ├── types.ts
+│   │   │   ├── SearchForm.element.vue
+│   │   │   └── SearchForm.ant.vue
+│   │   ├── QueryTable/        # 搜索 + 工具栏 + 表格 + 分页
+│   │   │   ├── types.ts
+│   │   │   ├── QueryTable.element.vue
+│   │   │   └── QueryTable.ant.vue
+│   │   └── TreeTable/         # 树形表格
 │   │       ├── types.ts
-│   │       ├── SearchForm.element.vue
-│   │       └── SearchForm.ant.vue
+│   │       ├── TreeTable.element.vue
+│   │       └── TreeTable.ant.vue
 │   ├── assets/                # 参与构建的资源（需 import 引入）
 │   ├── router/
 │   │   └── index.ts           # 路由表
@@ -80,12 +90,19 @@ vue-common/
 │   │   ├── counter.ts
 │   │   └── index.ts
 │   ├── utils/                 # 通用工具方法
+│   │   ├── tree.ts            # listToTree / treeToList / dfsTree
+│   │   └── index.ts           # 统一导出
 │   ├── views/                 # 页面组件
 │   │   ├── demo/
-│   │   │   └── UserForm.vue   # 弹框内嵌表单示例
+│   │   │   ├── queryTableConfig.ts # 表格演示的字段、列与模拟查询
+│   │   │   ├── treeTableConfig.ts  # 树形表格演示数据与列配置
+│   │   │   ├── searchFormConfig.ts # 搜索表单演示配置
+│   │   │   └── UserForm.vue        # 弹框内嵌表单示例
 │   │   ├── HomeView.vue
 │   │   ├── DemoView.vue
-│   │   └── SearchFormView.vue # 搜索表单专题展示页
+│   │   ├── SearchFormView.vue      # 搜索表单专题展示页
+│   │   ├── QueryTableView.vue      # 查询表格专题展示页
+│   │   └── TreeTableView.vue       # 树形表格专题展示页
 │   ├── App.vue                # 根组件与全局布局
 │   ├── main.ts                # 应用入口
 │   └── style.css              # 全局样式与主题变量
@@ -105,8 +122,9 @@ vue-common/
 以 `Modal` 或 `SearchForm` 为例：
 
 1. 复制 `src/components/Modal/types.ts` 与目标 UI 库对应的一个实现文件，或复制 `SearchForm` 目录下对应实现与类型。
-2. 目标项目安装并注册对应 UI 库，引入对应样式。
-3. 放入目标项目组件目录，调整 `import` 路径即可调用。
+2. 复制 `QueryTable` 时需同时复制 `SearchForm` 目录，两者保持相邻位置，因为表格的搜索区直接复用搜索表单。
+3. 目标项目安装并注册对应 UI 库，引入对应样式。
+4. 放入目标项目组件目录，调整 `import` 路径即可调用。
 
 组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [docs/components.md](./docs/components.md)。
 

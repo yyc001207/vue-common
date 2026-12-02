@@ -6,10 +6,16 @@ import { navItems as navs } from './router/nav'
 const route = useRoute()
 
 const activeName = computed(() => route.name)
+
+/** 需要占满页面宽度的路由（如并排表格页） */
+const isWide = computed(() => route.meta.wide === true)
+
+/** 桌面端需要锁定为一屏高度的路由，页面内部自行滚动 */
+const isFill = computed(() => route.meta.fill === true)
 </script>
 
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'app--fill': isFill }">
     <header class="app-header">
       <RouterLink class="app-brand" to="/">
         <img src="./assets/vue.svg" alt="vue-common" width="26" height="26" />
@@ -31,7 +37,7 @@ const activeName = computed(() => route.name)
       <span class="app-badge">双 UI 演示</span>
     </header>
 
-    <main class="app-main">
+    <main class="app-main" :class="{ 'app-main--wide': isWide }">
       <RouterView />
     </main>
 
@@ -47,6 +53,18 @@ const activeName = computed(() => route.name)
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+/* 桌面端锁定一屏高度，由页面内部滚动 */
+@media (min-width: 901px) {
+  .app--fill {
+    height: 100vh;
+    overflow: auto;
+  }
+
+  .app--fill .app-main {
+    min-height: 0;
+  }
 }
 
 .app-header {
@@ -107,11 +125,17 @@ const activeName = computed(() => route.name)
 }
 
 .app-main {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
   padding: 32px;
+}
+
+.app-main--wide {
+  max-width: none;
 }
 
 .app-footer {

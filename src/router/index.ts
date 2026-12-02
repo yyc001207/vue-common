@@ -4,6 +4,10 @@ import type { RouteRecordRaw } from 'vue-router'
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
+    /** 页面内容是否占满可用宽度 */
+    wide?: boolean
+    /** 桌面端是否锁定为一屏高度，由页面内部滚动 */
+    fill?: boolean
   }
 }
 
@@ -25,6 +29,18 @@ const routes: RouteRecordRaw[] = [
     name: 'search-form',
     component: () => import('../views/SearchFormView.vue'),
     meta: { title: '搜索表单' },
+  },
+  {
+    path: '/query-table',
+    name: 'query-table',
+    component: () => import('../views/QueryTableView.vue'),
+    meta: { title: '查询表格', wide: true, fill: true },
+  },
+  {
+    path: '/tree-table',
+    name: 'tree-table',
+    component: () => import('../views/TreeTableView.vue'),
+    meta: { title: '树形表格' },
   },
   {
     path: '/:pathMatch(.*)*',
