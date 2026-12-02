@@ -1,20 +1,20 @@
 <script setup lang="ts">
 const features = [
   {
-    title: '双 UI 组件适配',
-    description: '同一个组件分别提供 Element Plus 与 Ant Design Vue 两套实现，对外 props 与事件保持一致。',
+    title: '双库独立实现',
+    description: '每个组件或调用式方法分别提供 .element.ts 与 .ant.ts 两份实现，互不依赖，不做统一入口封装。',
   },
   {
-    title: '常用组件与方法',
-    description: '组件放在 src/components，通用方法放在 src/utils，沉淀一次、多处复用。',
+    title: '复制即用',
+    description: '实现文件只依赖对应 UI 库与自身类型文件，不依赖全局注入、路径别名或项目状态，复制单个文件即可落地。',
   },
   {
     title: '完整 Vue 生态',
-    description: '内置 Vue Router、Pinia 与 VueUse，路由、状态管理与组合式工具开箱即用。',
+    description: '演示工程同时安装 Element Plus 与 Ant Design Vue，并接入 Vue Router、Pinia 与 VueUse。',
   },
   {
-    title: '规范与文档',
-    description: 'AGENTS.md 约束开发行为，docs 目录记录依赖用途与使用限制。',
+    title: '文档与规范',
+    description: 'docs 目录记录依赖用途与组件移植方式，AGENTS.md 约束开发行为。',
   },
 ]
 </script>
@@ -25,10 +25,10 @@ const features = [
       <p class="hero__tag">Vue 3 + TypeScript + Vite</p>
       <h1 class="hero__title">vue-common</h1>
       <p class="hero__desc">
-        沉淀常用 Vue 组件与工具方法，一套接口适配 Element Plus 与 Ant Design Vue 两套组件库。
+        存放常用组件与工具方法的工程，同一功能分别用 Element Plus 与 Ant Design Vue 实现一遍，复制对应文件即可迁移到其他项目。
       </p>
       <div class="hero__actions">
-        <RouterLink class="link-button link-button--primary" to="/demo">查看组件示例</RouterLink>
+        <RouterLink class="link-button link-button--primary" to="/demo">查看弹框示例</RouterLink>
         <a class="link-button" href="https://cn.vuejs.org/" target="_blank" rel="noreferrer">
           Vue 官方文档
         </a>
@@ -47,7 +47,7 @@ const features = [
       <pre class="code"><code>pnpm install
 pnpm dev</code></pre>
       <p class="muted">
-        切换 UI 库：在 .env.local 中设置 VITE_UI_LIBRARY=ant-design-vue，默认使用 element-plus。
+        演示页同时注册 Element Plus 与 Ant Design Vue，两套 ConfirmDialog 实现可在同一页面分别调用。
       </p>
     </section>
   </div>
@@ -81,7 +81,7 @@ pnpm dev</code></pre>
 }
 
 .hero__desc {
-  max-width: 640px;
+  max-width: 680px;
   color: var(--vc-color-text-secondary);
 }
 

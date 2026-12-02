@@ -11,8 +11,8 @@
 | 核心框架 | vue | 应用运行时与组件模型 | 全项目 |
 | 路由 | vue-router | 页面路由与导航 | `src/router`、页面组件 |
 | 状态管理 | pinia | 跨组件共享状态 | `src/stores`、页面组件 |
-| UI 组件库 | element-plus | Element Plus 风格的组件实现 | `src/adapters/element-plus`、`*.element.vue` |
-| UI 组件库 | ant-design-vue | Ant Design Vue 风格的组件实现 | `src/adapters/ant-design-vue`、`*.ant.vue` |
+| UI 组件库 | element-plus | Element Plus 风格的组件实现 | `src/components/**/*.element.*`、`src/main.ts` |
+| UI 组件库 | ant-design-vue | Ant Design Vue 风格的组件实现 | `src/components/**/*.ant.*`、`src/main.ts` |
 | 组合式工具 | @vueuse/core | 常用组合式函数（时间、存储、事件等） | `src/composables`、`src/views` |
 | 通用工具 | lodash-es | 防抖、节流、深拷贝等函数工具 | 仅 `src/utils` |
 | 日期工具 | dayjs | 日期解析、格式化与计算 | 仅 `src/utils` |
@@ -47,55 +47,45 @@
 - 组件内通过 `useXxxStore()` 使用，禁止在组件里直接修改其他 store 的 state，跨 store 变更通过 action 完成。
 - 演示实现：[src/stores/counter.ts](../src/stores/counter.ts)。
 
-## 3. UI 组件库与双适配
+## 3. UI 组件库与双实现
 
-项目同时适配 Element Plus 与 Ant Design Vue，核心目标是：同一组件对外只暴露一套 props、事件与插槽，内部根据当前启用的组件库渲染对应实现。
+项目同时安装 Element Plus 与 Ant Design Vue，但不在两者之上再封装统一入口。策略是：同一个组件或调用式方法，分别用两个库各实现一遍，两份实现互不依赖，复制其中一份到其他项目即可直接使用。
 
-### 适配器契约
+### 双实现约定
 
-适配器接口定义在 [src/adapters/types.ts](../src/adapters/types.ts)，包含：
+以 [src/components/ConfirmDialog](../src/components/ConfirmDialog) 为模板：
 
-- `name`：组件库标识，取值为 `element-plus` 或 `ant-design-vue`。
-- `install(app)`：安装组件库到 Vue 应用。
-- `message`：统一的全局提示方法，包含 `success`、`warning`、`info`、`error`。
-- `confirm(options)`：统一确认框，确认返回 `true`，取消或关闭返回 `false`。
+```text
+ConfirmDialog/
+├── types.ts                    # 对外参数类型，两份实现共用
+├── ConfirmDialog.element.ts    # Element Plus 实现
+└── ConfirmDialog.ant.ts        # Ant Design Vue 实现
+```
 
-应用通过 `provideUiAdapter` 注入适配器，组件与工具方法通过 `useUiAdapter()` 获取，禁止在业务代码中直接调用某个组件库的弹窗 API。
-
-### 启用哪个组件库
-
-- 环境变量 `VITE_UI_LIBRARY` 控制，默认 `element-plus`。
-- 本地切换方式：新建 `.env.local`，写入 `VITE_UI_LIBRARY=ant-design-vue`，重启 `pnpm dev`。
-- 适配器采用动态导入，未启用的组件库不会被应用到运行时加载；两套实现会作为独立懒加载分包存在于构建产物中。见 [src/adapters/index.ts](../src/adapters/index.ts) 的 `loadUiAdapter`。
+- 两份实现对外函数名、参数类型、返回值与异常行为必须一致，例如 `confirmDialog` 均返回 `Promise<boolean>`。
+- 实现文件只允许依赖：对应的 UI 库、同目录 `types.ts` 与该文件内的原生 API；禁止依赖项目内的全局注入、路径别名、store、环境变量或其他组件。
+- 禁止再创建一个统一入口切换两份实现；本工程的演示页在同一页面分别调用两份实现。
+- 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入，避免复制后重复引入或覆盖。
+- 新增组件必须同时补齐两份实现，并在 `src/views/DemoView.vue` 同一页面分别演示；两套实现都要验证。
 
 ### element-plus
 
-- 适配器：[src/adapters/element-plus/index.ts](../src/adapters/element-plus/index.ts)，安装全量组件并设置中文语言包，引入 `element-plus/dist/index.css`。
-- 直接导入 `element-plus` 的位置仅限：`src/adapters/element-plus/**` 与组件的 `*.element.vue` 实现文件。
-- 工具方法、组合式函数、store、router 中禁止导入 Element Plus 的组件或 `ElMessage`、`ElMessageBox`，需要提示与确认时使用 `useUiAdapter()`。
+- 装载：`src/main.ts` 静态引入 `ElementPlus` 与 `element-plus/dist/index.css`，注册到同一个 Vue 应用。
+- 直接导入 `element-plus` 的位置仅限：`src/components/**/*.element.*` 与 `src/main.ts`。
+- 页面、store、router、utils、composables 中禁止导入 Element Plus 的组件或 `ElMessage`、`ElMessageBox`。
 
 ### ant-design-vue
 
-- 适配器：[src/adapters/ant-design-vue/index.ts](../src/adapters/ant-design-vue/index.ts)，安装 `Antd` 并引入 `ant-design-vue/dist/reset.css`。
-- 直接导入 `ant-design-vue` 的位置仅限：`src/adapters/ant-design-vue/**` 与组件的 `*.ant.vue` 实现文件。
-- 全局提示使用 `message`，确认框使用 `Modal.confirm` 并包装为 Promise，保证与 Element Plus 适配器行为一致。
+- 装载：`src/main.ts` 静态引入 `Antd` 与 `ant-design-vue/dist/reset.css`，与 Element Plus 同时注册到同一个 Vue 应用。
+- 直接导入 `ant-design-vue` 的位置仅限：`src/components/**/*.ant.*` 与 `src/main.ts`。
+- 调用式弹框使用 `Modal.confirm` 并包装为 Promise，保证返回值与 Element Plus 实现一致。
 
-### 组件双实现约定
+### 演示工程如何同时使用两个库
 
-以 [src/components/VcButton](../src/components/VcButton) 为模板：
-
-```text
-VcButton/
-├── types.ts              # 对外 props 类型，两套实现共用
-├── VcButton.vue          # 入口：根据当前适配器选择实现
-├── VcButton.element.vue  # Element Plus 实现
-└── VcButton.ant.vue      # Ant Design Vue 实现
-```
-
-- 对外 props、事件、插槽必须完全一致，差异只在实现文件内部消化。
-- 入口组件使用 `defineAsyncComponent` 动态选择实现，避免两套 UI 库同时被加载执行。
-- 新增组件必须同时提供两套实现，并在 `src/views/DemoView.vue` 中补充示例。
-- 新增第三套 UI 库时：实现 `src/adapters/<库名>/index.ts`，在 `loadUiAdapter` 中注册，并为已有组件补齐 `*.xxx.vue` 实现。
+- `src/main.ts` 同时注册 Element Plus 与 Ant Design Vue，并按 `ant-design-vue/dist/reset.css`、`element-plus/dist/index.css`、`src/style.css` 的顺序引入样式，保证项目主题样式最后生效。
+- `src/views/DemoView.vue` 直接引入两份 `ConfirmDialog` 实现，在同一页面分别调用，不做运行时切换。
+- 两个库同时安装只服务于演示工程；复制组件到其他项目时，目标项目只需安装对应的一份。
+- 如果后续引入第三套 UI 库，增加对应实现文件并在演示页补充调用即可，不引入统一适配层。
 
 ### 发布为 npm 包时的调整
 
@@ -152,12 +142,12 @@ VcButton/
 
 | 依赖 | 允许直接导入的位置 | 禁止直接导入的位置 |
 | --- | --- | --- |
-| element-plus | `src/adapters/element-plus/**`、`src/components/**/*.element.vue` | 页面、store、router、utils、composables 及其他组件 |
-| ant-design-vue | `src/adapters/ant-design-vue/**`、`src/components/**/*.ant.vue` | 页面、store、router、utils、composables 及其他组件 |
+| element-plus | `src/components/**/*.element.*`、`src/main.ts` | 页面、store、router、utils、composables 及其他组件 |
+| ant-design-vue | `src/components/**/*.ant.*`、`src/main.ts` | 页面、store、router、utils、composables 及其他组件 |
 | lodash-es、dayjs | `src/utils/**` | 页面、组件、store、router、composables |
 | vue-router | `src/router/**`、`src/App.vue`、`src/views/**` | store、utils |
-| pinia | `src/stores/**`、页面与组件通过 `useXxxStore()` 使用 | utils、adapters |
-| @vueuse/core | `src/composables/**`、`src/views/**` | adapters、utils |
+| pinia | `src/stores/**`、页面与组件通过 `useXxxStore()` 使用 | utils、组件实现文件 |
+| @vueuse/core | `src/composables/**`、`src/views/**` | 组件实现文件、utils |
 
 ## 7. 新增依赖流程
 

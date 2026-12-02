@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useUiAdapter } from './adapters'
 
 const route = useRoute()
-const ui = useUiAdapter()
 
 const navs = [
   { name: 'home', label: '首页', to: '/' },
@@ -34,7 +32,7 @@ const activeName = computed(() => route.name)
         </RouterLink>
       </nav>
 
-      <span class="app-badge">{{ ui.label }}</span>
+      <span class="app-badge">双 UI 演示</span>
     </header>
 
     <main class="app-main">
@@ -43,7 +41,7 @@ const activeName = computed(() => route.name)
 
     <footer class="app-footer">
       <span>Vue 3 常用组件与工具方法集合</span>
-      <span>UI 适配：Element Plus / Ant Design Vue</span>
+      <span>演示已同时安装：Element Plus / Ant Design Vue</span>
     </footer>
   </div>
 </template>

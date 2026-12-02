@@ -1,14 +1,15 @@
 # vue-common
 
-基于 Vue 3 + TypeScript + Vite 8 的常用组件与工具方法工程。组件采用双 UI 适配方案，同一套对外接口同时支持 Element Plus 与 Ant Design Vue，并集成 Vue Router、Pinia、VueUse 等常用生态库。
+基于 Vue 3 + TypeScript + Vite 8 的常用组件与工具方法仓库。同一个功能分别用 Element Plus 与 Ant Design Vue 各实现一遍，两份实现互不依赖，复制对应文件即可迁移到其他项目。工程内已接入 Vue Router、Pinia、VueUse 等常用生态库。
 
 ## 能力
 
-- 双 UI 适配：UI 库差异收敛在适配层与组件实现文件中，业务代码只依赖统一接口。
-- 常用组件：组件放在 `src/components`，对外 props、事件与插槽保持一致。
-- 通用方法：防抖、节流、深拷贝、日期格式化等统一收口到 `src/utils`。
+- 双库独立实现：每个调用式组件或方法提供 `.element.ts` 与 `.ant.ts` 两份实现，不做统一入口封装。
+- 复制即用：实现文件只依赖对应 UI 库与同目录类型文件，不依赖全局注入、路径别名或项目状态。
+- 调用式组件示例：`ConfirmDialog` 分别封装 `ElMessageBox` 与 `Modal.confirm`，签名与返回值一致。
+- 工具方法：防抖、节流、深拷贝、日期格式化等统一收口到 `src/utils`。
 - 完整生态：Vue Router 路由、Pinia 状态管理、VueUse 组合式工具开箱即用。
-- 工程规范：`AGENTS.md` 约定开发约束，`docs/` 存放依赖与使用文档。
+- 文档规范：`AGENTS.md` 约束开发行为，`docs/` 记录依赖与组件移植方式。
 
 ## 技术栈
 
@@ -17,15 +18,15 @@
 | Vue | 3.5.46 | 运行时框架，统一使用 Composition API |
 | Vue Router | 5.5.3 | 页面路由与懒加载 |
 | Pinia | 4.1.0 | 全局状态管理 |
-| Element Plus | 2.14.9 | UI 组件库之一，默认启用 |
-| Ant Design Vue | 4.2.6 | UI 组件库之一，通过环境变量切换 |
+| Element Plus | 2.14.9 | UI 组件库之一，默认用于演示 |
+| Ant Design Vue | 4.2.6 | UI 组件库之一，与 Element Plus 同时在演示页使用 |
 | VueUse | 15.1.0 | 常用组合式函数 |
 | lodash-es | 4.18.1 | 函数工具（防抖、节流、深拷贝等） |
 | dayjs | 1.11.23 | 日期解析与格式化 |
 | Vite | 8.4.0 | 开发服务器与构建工具 |
 | TypeScript / vue-tsc | ~6.0.3 / 3.3.14 | 类型系统与构建前类型检查 |
 
-各依赖的具体版本、用途与引入限制见 [docs/dependencies.md](./docs/dependencies.md)。
+各依赖的用途与引入限制见 [docs/dependencies.md](./docs/dependencies.md)。
 
 ## 环境要求
 
@@ -48,34 +49,26 @@ pnpm build
 pnpm preview
 ```
 
-## 切换 UI 组件库
+## 演示方式
 
-默认启用 Element Plus。切换为 Ant Design Vue 时，在项目根目录新建 `.env.local`：
-
-```bash
-VITE_UI_LIBRARY=ant-design-vue
-```
-
-修改后需重启 `pnpm dev`。适配器与组件实现均采用动态导入，未启用的组件库不会被运行时加载；切换后请到「组件示例」页确认组件渲染正常。
+演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView` 在同一页面分别调用 `ConfirmDialog.element.ts` 与 `ConfirmDialog.ant.ts`，不需要环境变量切换。
 
 ## 目录结构
 
 ```text
 vue-common/
 ├── docs/
+│   ├── components.md          # 组件用法与移植说明
 │   └── dependencies.md        # 外部工具库说明
 ├── public/                    # 原样拷贝的静态资源
 │   └── favicon.svg
 ├── src/
-│   ├── adapters/              # UI 组件库适配层
-│   │   ├── ant-design-vue/    # Ant Design Vue 适配器
-│   │   ├── element-plus/      # Element Plus 适配器
-│   │   ├── index.ts           # 适配器注册与动态加载
-│   │   ├── types.ts           # 统一适配器契约
-│   │   └── ui-context.ts      # 适配器注入与获取
+│   ├── components/            # 可复制的组件
+│   │   └── ConfirmDialog/     # 调用式确认弹框
+│   │       ├── types.ts
+│   │       ├── ConfirmDialog.element.ts
+│   │       └── ConfirmDialog.ant.ts
 │   ├── assets/                # 参与构建的资源（需 import 引入）
-│   ├── components/            # 可复用组件
-│   │   └── VcButton/          # 双 UI 实现示例组件
 │   ├── router/
 │   │   └── index.ts           # 路由表
 │   ├── stores/                # Pinia store
@@ -86,7 +79,6 @@ vue-common/
 │   │   ├── HomeView.vue
 │   │   └── DemoView.vue
 │   ├── App.vue                # 根组件与全局布局
-│   ├── env.d.ts               # 环境变量类型
 │   ├── main.ts                # 应用入口
 │   └── style.css              # 全局样式与主题变量
 ├── .vscode/extensions.json    # 推荐安装 Vue - Official 插件
@@ -100,13 +92,24 @@ vue-common/
 └── vite.config.ts             # Vite 配置
 ```
 
-## 组件开发约定
+## 组件移植方式
 
-- 组件统一使用 `<script setup lang="ts">`，目录名、文件名、组件名保持一致的 PascalCase。
-- 新增组件必须提供 `VcXxx.vue` 入口、`VcXxx.element.vue` 与 `VcXxx.ant.vue` 两套实现，对外 props、事件、插槽完全一致。
-- UI 库只能在 `src/adapters/**` 与组件的 `*.element.vue`、`*.ant.vue` 中直接导入，其他位置通过 `useUiAdapter()` 获取统一能力。
+以 `ConfirmDialog` 为例：
+
+1. 复制 `src/components/ConfirmDialog/types.ts` 与目标 UI 库对应的一个实现文件。
+2. 目标项目安装并注册对应 UI 库，引入对应样式。
+3. 放入目标项目组件目录，调整 `import` 路径即可调用。
+
+组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [docs/components.md](./docs/components.md)。
+
+## 开发约定
+
+- 新增组件必须在同一目录提供 `.element.ts` 与 `.ant.ts` 两份独立实现，函数签名、返回值与行为保持一致。
+- 禁止为两份实现再包一层统一入口，也禁止在实现文件内引用项目内的 store、环境变量、路径别名或其他组件。
+- UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*` 与 `src/main.ts` 中直接导入。
+- 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入。
 - 通用方法放在 `src/utils`，跨组件状态放在 `src/stores`，可复用组合式函数放在 `src/composables`。
-- 提交前必须保证 `pnpm build` 通过。
+- 新增组件后必须在演示页同时验证两套实现，并保证 `pnpm build` 通过。
 
 完整的编码规范、依赖约束与 Git 提交规则见 [AGENTS.md](./AGENTS.md)。
 

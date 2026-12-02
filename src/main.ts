@@ -1,20 +1,17 @@
 import { createApp } from 'vue'
+import Antd from 'ant-design-vue'
+import ElementPlus from 'element-plus'
+import 'ant-design-vue/dist/reset.css'
+import 'element-plus/dist/index.css'
 import './style.css'
 import App from './App.vue'
-import { loadUiAdapter, provideUiAdapter, resolveUiLibraryName } from './adapters'
 import { router } from './router'
 import { pinia } from './stores'
 
-async function bootstrap() {
-  const uiName = resolveUiLibraryName(import.meta.env.VITE_UI_LIBRARY)
-  const adapter = await loadUiAdapter(uiName)
+const app = createApp(App)
 
-  const app = createApp(App)
-  provideUiAdapter(app, adapter)
-  adapter.install(app)
-  app.use(pinia)
-  app.use(router)
-  app.mount('#app')
-}
-
-void bootstrap()
+app.use(ElementPlus)
+app.use(Antd)
+app.use(pinia)
+app.use(router)
+app.mount('#app')
