@@ -16,9 +16,11 @@ import {
   treeTableColumns,
 } from './demo/treeTableConfig'
 import type { DemoDepartment } from './demo/treeTableConfig'
+import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 
 type DemoUi = 'element' | 'ant'
 
+const activeUi = ref<DemoUi>('element')
 const toolbarAlign = ref<'left' | 'right'>('left')
 const elementTableRef = ref<QueryTableExpose | null>(null)
 const antTableRef = ref<QueryTableExpose | null>(null)
@@ -168,7 +170,7 @@ function resetAnt() {
     <header class="demo-head">
       <h1>树形表格</h1>
       <p class="muted">
-        扁平列表经 listToTree 转成树后交给 QueryTable 的 tree 模式；搜索区、工具栏与列表页一致，表体按卡片真实高度滚动。
+        扁平列表经 listToTree 转成树后交给 QueryTable 的 tree 模式；搜索区、工具栏与列表页一致，通过标签切换查看两套实现，表体按卡片真实高度滚动。
       </p>
       <p class="muted demo-summary">
         平铺 {{ demoDepartments.length }} 条 · 根节点 {{ treeData.length }} 个 · treeToList {{ restoredList.length }} 条 · DFS {{ dfsResults.length }} 个节点 · 最大深度 {{ maxDepth }}（{{ depthSummary }}）
@@ -202,8 +204,10 @@ function resetAnt() {
       </div>
     </section>
 
+    <UiLibraryTabs v-model="activeUi" />
+
     <section class="demo-grid">
-      <article class="card demo-card">
+      <article v-if="activeUi === 'element'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Element Plus</h2>
         </header>
@@ -228,7 +232,7 @@ function resetAnt() {
         </QueryTableElement>
       </article>
 
-      <article class="card demo-card">
+      <article v-else class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
@@ -310,7 +314,8 @@ function resetAnt() {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
 }
 

@@ -7,7 +7,7 @@ const route = useRoute()
 
 const activeName = computed(() => route.name)
 
-/** 需要占满页面宽度的路由（如并排表格页） */
+/** 需要占满页面宽度的路由（如表格页） */
 const isWide = computed(() => route.meta.wide === true)
 
 /** 桌面端需要锁定为一屏高度的路由，页面内部自行滚动 */

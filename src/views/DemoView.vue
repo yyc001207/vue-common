@@ -249,7 +249,7 @@ async function handleConfigFormDrawer(ui: DemoUi) {
 <template>
   <div class="page demo-page">
     <header class="demo-head">
-      <h1>弹框与抽屉</h1>
+      <h1>弹框抽屉</h1>
       <p class="muted">
         Modal 与 Drawer 的 Element Plus / Ant Design Vue 两套实现并排展示，每个场景的弹框与抽屉入口放在一起；抽屉空间更大，适合承载表格等较多内容或表单，表单类默认点击遮罩不关闭。
       </p>

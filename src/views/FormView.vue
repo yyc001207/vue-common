@@ -4,9 +4,13 @@ import FormAnt from '../components/Form/Form.ant.vue'
 import FormElement from '../components/Form/Form.element.vue'
 import type { FormField, FormFieldOption, FormValues } from '../components/Form/types'
 import { formFields as baseFields, formInitialValues } from './demo/formConfig'
+import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 import UploadFieldAnt from './demo/UploadField.ant.vue'
 import UploadFieldElement from './demo/UploadField.element.vue'
 
+type DemoUi = 'element' | 'ant'
+
+const activeUi = ref<DemoUi>('element')
 const columnCount = ref(2)
 const rowGap = ref(16)
 const labelPosition = ref<'left' | 'right' | 'top'>('right')
@@ -176,18 +180,17 @@ function attachmentNames(value: unknown): string[] {
     <header class="demo-head">
       <h1>配置式表单</h1>
       <p class="muted">
-        同一份字段配置并排展示两套实现，覆盖输入、文本域、数字、开关、下拉、单选、多选、日期、日期范围、日期时间、时间、级联、树选择、滑块与评分；省份、城市与所属部门均为异步选项，加载期间下拉显示「加载中...」；附件由 ElUpload 与 Ant Upload 通过字段插槽接入，上传请求用 600ms 延时模拟。
+        同一份字段配置通过标签切换查看两套实现，异步选项与附件插槽均可直接操作。
       </p>
     </header>
 
+    <UiLibraryTabs v-model="activeUi" />
+
     <section class="card demo-toolbar">
-      <div class="demo-toolbar__info">
-        <h2 class="card__title">布局控制</h2>
-        <p class="muted">columnCount 控制每行字段数，rowGap 控制字段行间距，labelPosition 控制标签位置，两个表单实例共用同一组配置。</p>
-      </div>
+      <h2 class="card__title demo-toolbar__title">布局控制</h2>
       <div class="demo-toolbar__actions">
         <div class="row">
-          <span class="muted">每行列数：</span>
+          <span class="muted">每行</span>
           <button
             v-for="option in [1, 2, 3]"
             :key="option"
@@ -200,7 +203,7 @@ function attachmentNames(value: unknown): string[] {
           </button>
         </div>
         <div class="row">
-          <span class="muted">行间距：</span>
+          <span class="muted">行间距</span>
           <button
             v-for="option in [8, 16, 24]"
             :key="option"
@@ -213,7 +216,7 @@ function attachmentNames(value: unknown): string[] {
           </button>
         </div>
         <div class="row">
-          <span class="muted">标签位置：</span>
+          <span class="muted">标签</span>
           <button
             type="button"
             class="link-button"
@@ -243,7 +246,7 @@ function attachmentNames(value: unknown): string[] {
     </section>
 
     <section class="demo-grid">
-      <article class="card demo-card">
+      <article v-if="activeUi === 'element'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Element Plus</h2>
         </header>
@@ -284,12 +287,12 @@ function attachmentNames(value: unknown): string[] {
         <pre class="code">{{ elementResult }}</pre>
       </article>
 
-      <article class="card demo-card">
+      <article v-else class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
         <p class="demo-desc">
-          与左侧共享同一份字段配置与初始值，异步省份、城市与部门选项只请求一次，校验提示、列数切换与联动行为保持一致。
+          与 Element Plus 共用同一份字段配置与初始值，异步省份、城市与部门选项只请求一次，校验提示、列数切换与联动行为保持一致。
         </p>
         <FormAnt
           ref="antFormRef"
@@ -330,6 +333,8 @@ function attachmentNames(value: unknown): string[] {
 
 <style scoped>
 .demo-page {
+  flex: 1;
+  min-height: 0;
   gap: 16px;
 }
 
@@ -351,23 +356,30 @@ function attachmentNames(value: unknown): string[] {
 
 .demo-toolbar {
   flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   padding: 12px 16px;
 }
 
-.demo-toolbar__info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.demo-toolbar__title {
+  flex: 0 0 auto;
+  font-size: 15px;
+  white-space: nowrap;
 }
 
 .demo-toolbar__actions {
+  flex: 1 1 auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 20px;
+}
+
+.demo-toolbar .link-button {
+  padding: 6px 12px;
+  font-size: 13px;
 }
 
 .demo-toolbar .card__title {
@@ -379,15 +391,20 @@ function attachmentNames(value: unknown): string[] {
 }
 
 .demo-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
 }
 
 .demo-card {
   gap: 12px;
   min-width: 0;
+  min-height: 0;
   padding: 16px;
+  overflow-y: auto;
 }
 
 .demo-card__head {
@@ -429,17 +446,23 @@ function attachmentNames(value: unknown): string[] {
 }
 
 @media (max-width: 900px) {
+  .demo-page {
+    flex: none;
+  }
+
   .demo-toolbar {
     flex-direction: column;
     align-items: flex-start;
   }
 
   .demo-toolbar__actions {
+    flex-wrap: wrap;
     align-items: flex-start;
+    justify-content: flex-start;
   }
 
-  .demo-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .demo-card {
+    height: 620px;
   }
 }
 </style>

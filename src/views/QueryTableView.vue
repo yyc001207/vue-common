@@ -8,9 +8,11 @@ import {
   queryTableColumns,
   queryTableFields,
 } from './demo/queryTableConfig'
+import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 
 type DemoUi = 'element' | 'ant'
 
+const activeUi = ref<DemoUi>('element')
 const toolbarAlign = ref<'left' | 'right'>('left')
 const elementTableRef = ref<QueryTableExpose | null>(null)
 const antTableRef = ref<QueryTableExpose | null>(null)
@@ -117,7 +119,7 @@ function resetAnt() {
     <header class="demo-head">
       <h1>查询表格</h1>
       <p class="muted">
-        搜索区、工具栏与分页由组件内部维护；单元格与操作列通过 cell-列key 插槽自定义，两套实现并排展示，表体按卡片真实高度内部滚动。
+        搜索区、工具栏与分页由组件内部维护；单元格与操作列通过 cell-列key 插槽自定义，通过标签切换查看两套实现，表体按卡片真实高度内部滚动。
       </p>
     </header>
 
@@ -148,8 +150,10 @@ function resetAnt() {
       </div>
     </section>
 
+    <UiLibraryTabs v-model="activeUi" />
+
     <section class="demo-grid">
-      <article class="card demo-card">
+      <article v-if="activeUi === 'element'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Element Plus</h2>
           <span class="muted">已选 {{ elementSelected }} 项</span>
@@ -210,7 +214,7 @@ function resetAnt() {
         </QueryTableElement>
       </article>
 
-      <article class="card demo-card">
+      <article v-else class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
           <span class="muted">已选 {{ antSelected }} 项</span>
@@ -323,7 +327,8 @@ function resetAnt() {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
 }
 

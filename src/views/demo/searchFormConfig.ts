@@ -50,25 +50,6 @@ export const searchFormFields: SearchField[] = [
     ],
   },
   {
-    name: 'level',
-    label: '客户等级',
-    type: 'radio',
-    options: [
-      { label: '重要', value: 'important' },
-      { label: '普通', value: 'normal' },
-    ],
-  },
-  {
-    name: 'tags',
-    label: '客户标签',
-    type: 'checkbox',
-    options: [
-      { label: '高意向', value: 'high' },
-      { label: '已成交', value: 'deal' },
-      { label: '待跟进', value: 'follow' },
-    ],
-  },
-  {
     name: 'amount',
     label: '合同金额',
     type: 'number',

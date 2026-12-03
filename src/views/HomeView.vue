@@ -11,7 +11,7 @@ import { homeFeatures as features } from './homeFeatures'
         存放常用组件与工具方法的工程，同一功能分别用 Element Plus 与 Ant Design Vue 实现一遍，复制对应文件即可迁移到其他项目。
       </p>
       <div class="hero__actions">
-        <RouterLink class="link-button link-button--primary" to="/demo">查看弹框示例</RouterLink>
+        <RouterLink class="link-button link-button--primary" to="/demo">查看弹框抽屉</RouterLink>
         <a class="link-button" href="https://cn.vuejs.org/" target="_blank" rel="noreferrer">
           Vue 官方文档
         </a>

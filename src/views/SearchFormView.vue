@@ -11,7 +11,11 @@ import {
   searchFormColumnOptions as columnOptions,
   searchFormFields,
 } from './demo/searchFormConfig'
+import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 
+type DemoUi = 'element' | 'ant'
+
+const activeUi = ref<DemoUi>('element')
 const columns = ref(3)
 
 let industryOptionsTask: Promise<SearchFieldOption[]> | null = null
@@ -91,14 +95,16 @@ function handleAntReset() {
     <header class="demo-head">
       <h1>搜索表单</h1>
       <p class="muted">
-        搜索表单基于 Form 派生，只补充搜索/重置按钮与事件；同一份字段配置并排展示两套实现，覆盖输入、数字、文本域、下拉、单选、多选、日期与日期范围，客户所属行业为异步选项（600ms），请求由页面统一发起，两个表单共用一次结果。
+        搜索表单基于 Form 派生，只补充搜索/重置按钮与事件；同一份字段配置通过标签切换查看两套实现，覆盖输入、数字、文本域、下拉、日期与日期范围，客户所属行业为异步选项（600ms），请求由页面统一发起。
       </p>
     </header>
+
+    <UiLibraryTabs v-model="activeUi" />
 
     <section class="card demo-toolbar">
       <div class="demo-toolbar__info">
         <h2 class="card__title">每行列数</h2>
-        <p class="muted">columns 控制每行字段数量，两个表单实例共用同一个值。</p>
+        <p class="muted">columns 控制每行字段数量，两套实现共用同一个值。</p>
       </div>
       <div class="row">
         <button
@@ -115,7 +121,7 @@ function handleAntReset() {
     </section>
 
     <section class="demo-grid">
-      <article class="card demo-card">
+      <article v-if="activeUi === 'element'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Element Plus</h2>
         </header>
@@ -129,7 +135,7 @@ function handleAntReset() {
         <pre class="code">{{ elementResult }}</pre>
       </article>
 
-      <article class="card demo-card">
+      <article v-else class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
@@ -191,7 +197,7 @@ function handleAntReset() {
 
 .demo-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 

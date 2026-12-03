@@ -58,7 +58,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal / Drawer（文本、异步删除、嵌入表格与配置式表单）、SearchForm、Form、QueryTable 与 QueryTable 树形模式的两套实现，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView` 并排演示 Modal / Drawer（文本、异步删除、嵌入表格与配置式表单）两套实现，`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 通过标签切换演示对应组件的两套实现，不需要环境变量切换。
 
 ## 目录结构
 
@@ -126,6 +126,7 @@ vue-common/
 │   │   │   ├── userTableData.ts    # 嵌入表格演示数据
 │   │   │   ├── UserTable.element.vue # ElTable 嵌入表格示例
 │   │   │   ├── UserTable.ant.vue   # Ant Table 嵌入表格示例
+│   │   │   ├── UiLibraryTabs.vue   # 专题页组件库标签切换
 │   │   │   └── UserForm.vue        # 弹框内嵌表单示例
 │   │   ├── HomeView.vue
 │   │   ├── DemoView.vue

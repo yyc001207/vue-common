@@ -79,15 +79,6 @@ const fields: SearchField[] = [
       { label: '停用', value: 'disabled' },
     ],
   },
-  {
-    name: 'level',
-    label: '客户等级',
-    type: 'radio',
-    options: [
-      { label: '重要', value: 'important' },
-      { label: '普通', value: 'normal' },
-    ],
-  },
   { name: 'createdAt', label: '创建日期', type: 'date' },
   { name: 'period', label: '创建时间范围', type: 'dateRange' },
 ]

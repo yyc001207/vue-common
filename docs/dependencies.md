@@ -83,7 +83,7 @@ SearchForm/
 ### 演示工程如何同时使用两个库
 
 - `src/main.ts` 同时注册 Element Plus 与 Ant Design Vue，并按 `ant-design-vue/dist/reset.css`、`element-plus/dist/index.css`、`src/style.css` 的顺序引入样式，保证项目主题样式最后生效。
-- `src/views/DemoView.vue` 与 `src/views/SearchFormView.vue` 分别引入两套实现，在同一页面并排演示，不做运行时切换。
+- `src/views/DemoView.vue` 并排演示两套实现，其余专题演示页通过 `UiLibraryTabs` 标签切换查看两套实现，不按环境变量切换。
 - 两个库同时安装只服务于演示工程；复制组件到其他项目时，目标项目只需安装对应的一份。
 - 如果后续引入第三套 UI 库，增加对应实现文件并在演示页补充调用即可，不引入统一适配层。
 

@@ -8,7 +8,7 @@
 - 核心目标是可移植：同一个功能分别用 Element Plus 与 Ant Design Vue 各实现一遍，复制对应文件到其他项目即可使用。
 - 禁止在两套实现之上再封装统一入口或运行时适配层；不追求"一套接口自动切换 UI 库"。
 - 已集成 Vue Router、Pinia、VueUse、lodash-es、dayjs，作为完整 Vue 工程生态与常用工具基础。
-- 演示工程同时安装并注册 Element Plus 与 Ant Design Vue，两套实现在同一页面并排展示，不做运行时切换。
+- 演示工程同时安装并注册 Element Plus 与 Ant Design Vue；弹框抽屉页并排展示两套实现，其余专题演示页通过标签切换查看两套实现，禁止按环境变量切换。
 - `src/views/HomeView.vue`、`src/views/DemoView.vue`、`src/views/SearchFormView.vue` 是演示页，用于验证两套实现；修改组件后必须同步维护示例。
 - 不引入后端服务、数据库、微前端框架等与本组件仓库无关的能力，除非明确要求。
 
@@ -56,7 +56,7 @@
   - `src/main.ts`（仅用于演示工程同时注册两个 UI 库）。
 - 页面、store、router、utils、composables 禁止导入 `element-plus`、`ant-design-vue`。
 - 新增组件必须补齐两份实现，在 `src/views/DemoView.vue` 或对应专题展示页（如 `SearchFormView.vue`）同一页面分别演示，并在 `docs/components/` 下新增或更新对应组件文档，记录参数、返回值与复制步骤。
-- 演示页必须同时展示两套实现，不做运行时切换；禁止通过修改组件源码切换实现。
+- 演示页必须同时包含两套实现；弹框抽屉页并排展示，其余专题页通过标签切换展示，禁止按环境变量切换或通过修改组件源码切换实现。
 - 新增第三套 UI 库支持时，为已有组件补齐 `*.xxx.ts` / `*.xxx.vue` 实现即可，不引入统一适配层。
 
 ## 5. 编码规范
