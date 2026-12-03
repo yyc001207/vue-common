@@ -1,0 +1,57 @@
+import type { FormField, FormValues } from '../Form/types'
+import type { ModalHandle } from '../Modal/types'
+
+/** openFormModal 的返回值，与 Modal 一致：既是 Promise，也可调用 close / cancel / setConfirmLoading */
+export type FormModalHandle<T = unknown> = ModalHandle<T>
+
+/**
+ * openFormModal 的配置。
+ *
+ * @typeParam T 提交成功后 Promise 的 resolve 数据类型
+ */
+export interface FormModalOptions<T = unknown> {
+  /** 弹框标题 */
+  title?: string
+  /** 表单字段配置，直接复用 Form 的 FormField */
+  fields: FormField[]
+  /** 表单初始值，底部重置按钮恢复为这份数据 @default {} */
+  initialValues?: FormValues
+  /** 弹框宽度 @default 560 */
+  width?: number | string
+  /** 是否垂直居中 @default false */
+  centered?: boolean
+  /** 自定义类名，作用于弹框外层容器 */
+  className?: string
+  /** 点击遮罩是否关闭，表单场景默认不关闭避免误触丢失输入 @default false */
+  maskClosable?: boolean
+  /** 按 ESC 是否关闭 @default true */
+  closeOnEsc?: boolean
+  /** 每行展示的字段数，透传给 Form @default 1 */
+  columnCount?: number
+  /** 字段行之间的垂直间距，透传给 Form @default 16 */
+  rowGap?: number
+  /** 标签位置，透传给 Form @default 'right' */
+  labelPosition?: 'left' | 'right' | 'top'
+  /** 标签宽度，透传给 Form @default 'auto' */
+  labelWidth?: string
+  /** 是否禁用整个表单 @default false */
+  disabled?: boolean
+  /** 确认按钮文案 @default 提交 */
+  confirmText?: string
+  /** 取消按钮文案 @default 取消 */
+  cancelText?: string
+  /** 是否显示底部重置按钮 @default true */
+  showReset?: boolean
+  /** 重置按钮文案 @default 重置 */
+  resetText?: string
+  /**
+   * 校验通过后执行提交。
+   * 返回普通值时立即关闭并 resolve 该值；返回 Promise 时确认按钮保持 loading，完成后关闭并 resolve。
+   * 抛错或 Promise reject 时弹框保持打开，并触发 onError。
+   */
+  onSubmit: (values: FormValues) => T | Promise<T>
+  /** 表单校验未通过时触发，弹框保持打开且不会执行 onSubmit */
+  onInvalid?: () => void
+  /** onSubmit 执行失败时触发，用于展示提交错误 */
+  onError?: (error: unknown) => void
+}

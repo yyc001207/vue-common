@@ -7,6 +7,9 @@
 - 双库独立实现：每个组件或方法提供 `.element.*` 与 `.ant.*` 两份实现，不做统一入口封装。
 - 复制即用：实现文件只依赖对应 UI 库与同目录类型文件，不依赖全局注入、路径别名或项目状态。
 - 调用式组件示例：`Modal` 基于 `ElDialog` / Ant Design Vue `Modal` 实现函数式弹框，支持 Promise 异步关闭、表单校验、异步删除加载与手动关闭。
+- 函数式抽屉：`Drawer` 基于 `ElDrawer` / Ant Design Vue `Drawer` 实现函数式抽屉，支持四个弹出方向、尺寸配置、异步 loading、Promise 关闭与自定义底部；抽屉空间较大，适合承载表格、详情等较多展示内容或表单。
+- 表单提交弹框：`FormModal` 基于 `Modal` 与 `Form` 派生，调用 `openFormModal` 即可打开配置式表单弹框，提交时自动校验，异步提交期间按钮 loading，成功后关闭并返回提交数据，底部内置重置按钮，点击遮罩默认不关闭。
+- 表单提交抽屉：`FormDrawer` 基于 `Drawer` 与 `Form` 派生，字段配置、校验与提交流程与 `FormModal` 一致，适合字段较多、需要保留页面上下文的编辑场景。
 - 搜索表单：`SearchForm` 基于 `Form` 派生，只补充搜索/重置按钮与 `search` / `reset` 事件，字段配置、异步选项与布局直接复用 `Form`。
 - 配置式表单：`Form` 用字段配置生成输入、文本域、数字、开关、下拉、单选、多选、日期时间、级联、树选择、滑块、评分等常用控件，支持内置校验、原生规则透传、字段级显隐/禁用/赋值联动、依赖字段的异步选项与字段插槽；按钮不内置，通过 ref 暴露 `validate`、`reset`、`clearValidate`。
 - 查询表格：`QueryTable` 封装搜索区、工具栏、表格与分页，内部维护查询、分页、排序、列筛选与行选择状态，父组件只提供 `query` 方法与最终参数回调，并通过 ref 暴露 `refresh`、`reset`、`getParams`、`clearSelection`。单元格使用 `cell-列key` 插槽自定义，列配置 `filterField` 可把表头筛选与搜索区同名字段双向联动；开启 `fitHeight` 后表体按真实可用高度内部滚动。
@@ -55,7 +58,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal、SearchForm、Form、QueryTable 与 QueryTable 树形模式的两套实现，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal / Drawer（文本、异步删除、嵌入表格与配置式表单）、SearchForm、Form、QueryTable 与 QueryTable 树形模式的两套实现，不需要环境变量切换。
 
 ## 目录结构
 
@@ -65,6 +68,9 @@ vue-common/
 │   ├── components/            # 组件文档，一个组件一个文件
 │   │   ├── README.md          # 组件文档索引与通用复制步骤
 │   │   ├── modal.md
+│   │   ├── drawer.md
+│   │   ├── form-modal.md
+│   │   ├── form-drawer.md
 │   │   ├── search-form.md
 │   │   ├── form.md
 │   │   └── query-table.md     # 列表与树形写在同一份文档
@@ -78,6 +84,18 @@ vue-common/
 │   │   │   ├── types.ts
 │   │   │   ├── Modal.element.ts
 │   │   │   └── Modal.ant.ts
+│   │   ├── FormModal/         # 基于 Modal 与 Form 的表单提交弹框
+│   │   │   ├── types.ts
+│   │   │   ├── FormModal.element.ts
+│   │   │   └── FormModal.ant.ts
+│   │   ├── Drawer/            # 函数式抽屉
+│   │   │   ├── types.ts
+│   │   │   ├── Drawer.element.ts
+│   │   │   └── Drawer.ant.ts
+│   │   ├── FormDrawer/        # 基于 Drawer 与 Form 的表单提交抽屉
+│   │   │   ├── types.ts
+│   │   │   ├── FormDrawer.element.ts
+│   │   │   └── FormDrawer.ant.ts
 │   │   ├── SearchForm/        # 基于 Form 派生的搜索表单
 │   │   │   ├── types.ts
 │   │   │   ├── SearchForm.element.vue
@@ -105,6 +123,9 @@ vue-common/
 │   │   │   ├── treeTableConfig.ts  # 树形表格演示数据与列配置
 │   │   │   ├── searchFormConfig.ts # 搜索表单演示配置
 │   │   │   ├── formConfig.ts       # 配置式表单演示配置
+│   │   │   ├── userTableData.ts    # 嵌入表格演示数据
+│   │   │   ├── UserTable.element.vue # ElTable 嵌入表格示例
+│   │   │   ├── UserTable.ant.vue   # Ant Table 嵌入表格示例
 │   │   │   └── UserForm.vue        # 弹框内嵌表单示例
 │   │   ├── HomeView.vue
 │   │   ├── DemoView.vue
@@ -131,12 +152,15 @@ vue-common/
 以 `Modal` 或 `SearchForm` 为例：
 
 1. 复制 `src/components/Modal/types.ts` 与目标 UI 库对应的一个实现文件，即可得到 Modal。
-2. 复制 `SearchForm` 时，先复制 `src/components/Form` 下的类型与目标 UI 库实现，再复制 `src/components/SearchForm` 下的类型与对应实现，两个目录保持相邻。
-3. 复制 `QueryTable` 时需同时复制 `QueryTable`、`SearchForm` 与 `Form` 三个目录，搜索区与字段渲染分别复用后两者。
-4. 目标项目安装并注册对应 UI 库，引入对应样式。
-5. 放入目标项目组件目录，调整 `import` 路径即可调用。
+2. 复制 `src/components/Drawer` 下的类型与目标 UI 库实现，即可得到 Drawer，与 Modal 互不依赖。
+3. 复制 `FormModal` 时需同时复制 `Modal` 与 `Form` 目录，表单弹框分别复用两者。
+4. 复制 `FormDrawer` 时需同时复制 `Drawer` 与 `Form` 目录，表单抽屉分别复用两者。
+5. 复制 `SearchForm` 时，先复制 `src/components/Form` 下的类型与目标 UI 库实现，再复制 `src/components/SearchForm` 下的类型与对应实现，两个目录保持相邻。
+6. 复制 `QueryTable` 时需同时复制 `QueryTable`、`SearchForm` 与 `Form` 三个目录，搜索区与字段渲染分别复用后两者。
+7. 目标项目安装并注册对应 UI 库，引入对应样式。
+8. 放入目标项目组件目录，调整 `import` 路径即可调用。
 
-组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[SearchForm](./docs/components/search-form.md)、[Form](./docs/components/form.md) 与 [QueryTable](./docs/components/query-table.md)。
+组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[Drawer](./docs/components/drawer.md)、[FormModal](./docs/components/form-modal.md)、[FormDrawer](./docs/components/form-drawer.md)、[SearchForm](./docs/components/search-form.md)、[Form](./docs/components/form.md) 与 [QueryTable](./docs/components/query-table.md)。
 
 ## 开发约定
 

@@ -1,50 +1,107 @@
 <script setup lang="ts">
-import { useIntervalFn, useNow } from '@vueuse/core'
-import { computed, onScopeDispose, reactive, ref } from 'vue'
+import { reactive } from 'vue'
+import { openDrawer as openDrawerAnt } from '../components/Drawer/Drawer.ant'
+import { openDrawer as openDrawerElement } from '../components/Drawer/Drawer.element'
+import { DrawerCancelError } from '../components/Drawer/types'
+import type { DrawerHandle, DrawerOptions } from '../components/Drawer/types'
+import type { FormField, FormValues } from '../components/Form/types'
+import { openFormDrawer as openFormDrawerAnt } from '../components/FormDrawer/FormDrawer.ant'
+import { openFormDrawer as openFormDrawerElement } from '../components/FormDrawer/FormDrawer.element'
+import type { FormDrawerHandle, FormDrawerOptions } from '../components/FormDrawer/types'
+import { openFormModal as openFormModalAnt } from '../components/FormModal/FormModal.ant'
+import { openFormModal as openFormModalElement } from '../components/FormModal/FormModal.element'
+import type { FormModalHandle, FormModalOptions } from '../components/FormModal/types'
 import { openModal as openModalAnt } from '../components/Modal/Modal.ant'
 import { openModal as openModalElement } from '../components/Modal/Modal.element'
 import { ModalCancelError } from '../components/Modal/types'
 import type { ModalHandle, ModalOptions } from '../components/Modal/types'
-import { useCounterStore } from '../stores/counter'
-import { debounce, formatDate } from '../utils'
-import UserForm from './demo/UserForm.vue'
+import UserTableAnt from './demo/UserTable.ant.vue'
+import UserTableElement from './demo/UserTable.element.vue'
+import { demoUsers } from './demo/userTableData'
 
 type DemoUi = 'element' | 'ant'
 
 interface DemoResult {
   text: string
   delete: string
-  form: string
+  table: string
+  configForm: string
 }
 
-interface UserFormData {
-  name: string
-  department: string
+interface DrawerDemoResult {
+  text: string
+  table: string
+  configForm: string
 }
 
-interface UserFormExpose {
-  validate: () => Promise<UserFormData>
-  reset: () => void
-}
+/** 并排展示的两套实现，弹框与抽屉入口共用同一组场景 */
+const panels = [
+  { ui: 'element' as const, title: 'Element Plus' },
+  { ui: 'ant' as const, title: 'Ant Design Vue' },
+]
 
-const counter = useCounterStore()
-
-/** 两套实现各自的操作结果 */
+/** 弹框两套实现各自的操作结果 */
 const results = reactive<Record<DemoUi, DemoResult>>({
-  element: { text: '尚未调用', delete: '尚未调用', form: '尚未调用' },
-  ant: { text: '尚未调用', delete: '尚未调用', form: '尚未调用' },
+  element: { text: '尚未调用', delete: '尚未调用', table: '尚未调用', configForm: '尚未调用' },
+  ant: { text: '尚未调用', delete: '尚未调用', table: '尚未调用', configForm: '尚未调用' },
 })
 
-const userFormRef = ref<UserFormExpose | null>(null)
+/** 抽屉两套实现各自的操作结果 */
+const drawerResults = reactive<Record<DemoUi, DrawerDemoResult>>({
+  element: { text: '尚未调用', table: '尚未调用', configForm: '尚未调用' },
+  ant: { text: '尚未调用', table: '尚未调用', configForm: '尚未调用' },
+})
+
+/** 配置式表单弹框与抽屉共用的字段配置 */
+const configFormFields: FormField[] = [
+  { name: 'name', label: '姓名', type: 'input', rules: [{ required: true }, { max: 10 }] },
+  {
+    name: 'department',
+    label: '所属部门',
+    type: 'select',
+    options: [
+      { label: '研发部', value: 'rd' },
+      { label: '产品部', value: 'product' },
+    ],
+    rules: [{ required: true }],
+  },
+  { name: 'joinDate', label: '入职日期', type: 'date', rules: [{ required: true }] },
+  { name: 'enabled', label: '启用状态', type: 'switch' },
+  { name: 'remark', label: '备注', type: 'textarea' },
+]
+
+/** 配置式表单弹框与抽屉共用的初始值，重置按钮会恢复为这份数据 */
+const configFormInitialValues: FormValues = { department: 'rd', enabled: true }
 
 /** 根据 UI 库选择对应的 openModal 实现 */
 function openFor<T = unknown>(ui: DemoUi, options: ModalOptions<T>): ModalHandle<T> {
   return ui === 'ant' ? openModalAnt(options) : openModalElement(options)
 }
 
-/** 将弹框取消或关闭异常转换为页面提示文案 */
+/** 根据 UI 库选择对应的 openDrawer 实现 */
+function openDrawerFor<T = unknown>(ui: DemoUi, options: DrawerOptions<T>): DrawerHandle<T> {
+  return ui === 'ant' ? openDrawerAnt(options) : openDrawerElement(options)
+}
+
+/** 根据 UI 库选择对应的 openFormModal 实现 */
+function openFormModalFor<T = unknown>(
+  ui: DemoUi,
+  options: FormModalOptions<T>,
+): FormModalHandle<T> {
+  return ui === 'ant' ? openFormModalAnt(options) : openFormModalElement(options)
+}
+
+/** 根据 UI 库选择对应的 openFormDrawer 实现 */
+function openFormDrawerFor<T = unknown>(
+  ui: DemoUi,
+  options: FormDrawerOptions<T>,
+): FormDrawerHandle<T> {
+  return ui === 'ant' ? openFormDrawerAnt(options) : openFormDrawerElement(options)
+}
+
+/** 将弹框或抽屉的取消、关闭异常转换为页面提示文案 */
 function describeCancel(error: unknown): string {
-  if (error instanceof ModalCancelError) {
+  if (error instanceof ModalCancelError || error instanceof DrawerCancelError) {
     return error.reason === 'cancel' ? '已取消' : '已关闭'
   }
   return '打开失败'
@@ -64,7 +121,21 @@ async function handleTextModal(ui: DemoUi) {
   }
 }
 
-/** 打开删除确认弹框，用 800ms 异步任务模拟删除并展示 loading */
+/** 打开文本提示抽屉，确认后记录已确认，取消或关闭时记录原因 */
+async function handleTextDrawer(ui: DemoUi) {
+  drawerResults[ui].text = '等待操作'
+  try {
+    await openDrawerFor(ui, {
+      title: '文本提示',
+      content: '这是一个通过函数调用打开的抽屉，确认或取消后会自动卸载。',
+    })
+    drawerResults[ui].text = '已确认'
+  } catch (error) {
+    drawerResults[ui].text = describeCancel(error)
+  }
+}
+
+/** 打开删除确认弹框，用 800ms 异步任务模拟删除并展示确认按钮 loading */
 async function handleDeleteModal(ui: DemoUi) {
   results[ui].delete = '等待确认'
   try {
@@ -72,7 +143,6 @@ async function handleDeleteModal(ui: DemoUi) {
       title: '删除确认',
       content: '删除后不可恢复，确定继续吗？',
       confirmText: '删除',
-      cancelText: '取消',
       onConfirm: () => new Promise<void>((resolve) => {
         setTimeout(resolve, 800)
       }),
@@ -83,174 +153,168 @@ async function handleDeleteModal(ui: DemoUi) {
   }
 }
 
-/** 打开内嵌表单弹框，通过 contentRef 调用表单校验，校验通过后模拟提交并返回数据 */
-async function handleFormModal(ui: DemoUi) {
-  userFormRef.value = null
-  results[ui].form = '请在弹框内填写'
+/** 打开嵌入表格的弹框，contentComponent 传入对应 UI 库的表格组件 */
+async function handleTableModal(ui: DemoUi) {
+  results[ui].table = '等待操作'
   try {
-    const data = await openFor<UserFormData>(ui, {
-      title: '新建用户',
-      contentComponent: UserForm,
-      contentRef: userFormRef,
-      contentProps: { defaultName: ui === 'ant' ? '李四' : '张三' },
-      confirmText: '提交',
-      extraFooterButtons: [
-        {
-          text: '重置',
-          onClick: () => {
-            userFormRef.value?.reset()
-          },
-        },
-      ],
-      onConfirm: async () => {
-        if (!userFormRef.value) {
-          throw new Error('表单尚未初始化')
-        }
-        const data = await userFormRef.value.validate()
-        // 模拟提交接口，成功后才会关闭弹框并返回数据
-        await new Promise<void>((resolve) => {
-          setTimeout(resolve, 800)
-        })
-        return data
-      },
-      onError: (error) => {
-        results[ui].form = error instanceof Error ? error.message : '校验未通过'
-      },
+    await openFor(ui, {
+      title: '用户列表',
+      width: 720,
+      contentComponent: ui === 'ant' ? UserTableAnt : UserTableElement,
+      contentProps: { rows: demoUsers },
+      confirmText: '关闭',
+      showCancel: false,
     })
-    results[ui].form = `提交成功，${data.name} / ${data.department}`
+    results[ui].table = '已关闭'
   } catch (error) {
-    results[ui].form = describeCancel(error)
+    results[ui].table = describeCancel(error)
   }
 }
 
-const now = useNow({ scheduler: (update) => useIntervalFn(update, 1000) })
-const currentTime = computed(() => formatDate(now.value))
+/** 打开嵌入表格的抽屉，与弹框共用同一份表格数据，可用空间更大 */
+async function handleTableDrawer(ui: DemoUi) {
+  drawerResults[ui].table = '等待操作'
+  try {
+    await openDrawerFor(ui, {
+      title: '用户列表',
+      size: 720,
+      contentComponent: ui === 'ant' ? UserTableAnt : UserTableElement,
+      contentProps: { rows: demoUsers },
+      confirmText: '关闭',
+      showCancel: false,
+    })
+    drawerResults[ui].table = '已关闭'
+  } catch (error) {
+    drawerResults[ui].table = describeCancel(error)
+  }
+}
 
-const debouncedClicks = ref(0)
-const debouncedClick = debounce(() => {
-  debouncedClicks.value += 1
-}, 500)
-onScopeDispose(() => debouncedClick.cancel())
+/** 打开配置式表单弹框，校验通过后模拟提交并返回表单数据 */
+async function handleConfigFormModal(ui: DemoUi) {
+  results[ui].configForm = '请在弹框内填写'
+  try {
+    const data = await openFormModalFor<FormValues>(ui, {
+      title: '新建用户',
+      fields: configFormFields,
+      initialValues: configFormInitialValues,
+      onSubmit: async (values) => {
+        // 模拟提交接口，完成后关闭弹框并把表单数据返回给调用方
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 800)
+        })
+        return values
+      },
+      onInvalid: () => {
+        results[ui].configForm = '校验未通过，请检查表单提示'
+      },
+      onError: (error) => {
+        results[ui].configForm = error instanceof Error ? error.message : '提交失败'
+      },
+    })
+    results[ui].configForm = `提交成功，${String(data.name)} / ${String(data.department)}`
+  } catch (error) {
+    results[ui].configForm = describeCancel(error)
+  }
+}
 
-/** 防抖点击处理，500ms 内的连续点击只累计一次 */
-function handleDebouncedClick() {
-  debouncedClick()
+/** 打开配置式表单抽屉，校验通过后模拟提交并返回表单数据 */
+async function handleConfigFormDrawer(ui: DemoUi) {
+  drawerResults[ui].configForm = '请在抽屉内填写'
+  try {
+    const data = await openFormDrawerFor<FormValues>(ui, {
+      title: '新建用户',
+      fields: configFormFields,
+      initialValues: configFormInitialValues,
+      onSubmit: async (values) => {
+        // 模拟提交接口，完成后关闭抽屉并把表单数据返回给调用方
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 800)
+        })
+        return values
+      },
+      onInvalid: () => {
+        drawerResults[ui].configForm = '校验未通过，请检查表单提示'
+      },
+      onError: (error) => {
+        drawerResults[ui].configForm = error instanceof Error ? error.message : '提交失败'
+      },
+    })
+    drawerResults[ui].configForm = `提交成功，${String(data.name)} / ${String(data.department)}`
+  } catch (error) {
+    drawerResults[ui].configForm = describeCancel(error)
+  }
 }
 </script>
 
 <template>
   <div class="page demo-page">
     <header class="demo-head">
-      <h1>组件示例</h1>
+      <h1>弹框与抽屉</h1>
       <p class="muted">
-        Modal 与常用生态能力示例，Element Plus 与 Ant Design Vue 两套实现并排展示，可直接操作对比。
+        Modal 与 Drawer 的 Element Plus / Ant Design Vue 两套实现并排展示，每个场景的弹框与抽屉入口放在一起；抽屉空间更大，适合承载表格等较多内容或表单，表单类默认点击遮罩不关闭。
       </p>
     </header>
 
     <section class="demo-grid">
-      <article class="card demo-card">
+      <article v-for="panel in panels" :key="panel.ui" class="card demo-card">
         <header class="demo-card__head">
-          <h2 class="card__title">Element Plus</h2>
+          <h2 class="card__title">{{ panel.title }}</h2>
         </header>
 
         <div class="demo-block">
           <h3 class="demo-block__title">文本提示</h3>
-          <p class="card__desc">调用 openModal 打开文本弹框，确认 resolve，取消或关闭 reject。</p>
+          <p class="card__desc">openModal / openDrawer 的调用方式一致，确认 resolve，取消或关闭 reject，可直接对比两种容器的交互差异。</p>
           <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleTextModal('element')">
+            <button type="button" class="link-button link-button--primary" @click="handleTextModal(panel.ui)">
               打开文本弹框
             </button>
+            <button type="button" class="link-button link-button--primary" @click="handleTextDrawer(panel.ui)">
+              打开文本抽屉
+            </button>
           </div>
-          <p class="demo-result" :title="results.element.text">{{ results.element.text }}</p>
+          <p class="demo-result" :title="results[panel.ui].text">弹框：{{ results[panel.ui].text }}</p>
+          <p class="demo-result" :title="drawerResults[panel.ui].text">抽屉：{{ drawerResults[panel.ui].text }}</p>
         </div>
 
         <div class="demo-block">
-          <h3 class="demo-block__title">删除确认</h3>
-          <p class="card__desc">onConfirm 返回异步任务，完成前确认按钮保持 loading，成功后关闭并 resolve。</p>
+          <h3 class="demo-block__title">删除确认（异步）</h3>
+          <p class="card__desc">删除属于轻量确认，使用弹框而非抽屉；onConfirm 返回 800ms 异步任务，完成前确认按钮保持 loading，成功后关闭并 resolve。</p>
           <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleDeleteModal('element')">
+            <button type="button" class="link-button link-button--primary" @click="handleDeleteModal(panel.ui)">
               打开删除弹框
             </button>
           </div>
-          <p class="demo-result" :title="results.element.delete">{{ results.element.delete }}</p>
+          <p class="demo-result" :title="results[panel.ui].delete">弹框：{{ results[panel.ui].delete }}</p>
         </div>
 
         <div class="demo-block">
-          <h3 class="demo-block__title">嵌入表单</h3>
-          <p class="card__desc">contentComponent 传入表单组件，contentRef 调用 validate 与 reset，底部通过 extraFooterButtons 追加重置按钮。</p>
+          <h3 class="demo-block__title">嵌入表格</h3>
+          <p class="card__desc">contentComponent 传入表格组件并通过 contentProps 传数据；弹框与抽屉共用同一份表格，抽屉容量更大，适合展示更多列。</p>
           <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleFormModal('element')">
+            <button type="button" class="link-button link-button--primary" @click="handleTableModal(panel.ui)">
+              打开表格弹框
+            </button>
+            <button type="button" class="link-button link-button--primary" @click="handleTableDrawer(panel.ui)">
+              打开表格抽屉
+            </button>
+          </div>
+          <p class="demo-result" :title="results[panel.ui].table">弹框：{{ results[panel.ui].table }}</p>
+          <p class="demo-result" :title="drawerResults[panel.ui].table">抽屉：{{ drawerResults[panel.ui].table }}</p>
+        </div>
+
+        <div class="demo-block">
+          <h3 class="demo-block__title">配置式表单</h3>
+          <p class="card__desc">openFormModal / openFormDrawer 自动校验、提交 loading 与重置；表单类点击遮罩默认不关闭，避免误触丢失输入。</p>
+          <div class="row">
+            <button type="button" class="link-button link-button--primary" @click="handleConfigFormModal(panel.ui)">
               打开表单弹框
             </button>
-          </div>
-          <p class="demo-result" :title="results.element.form">{{ results.element.form }}</p>
-        </div>
-      </article>
-
-      <article class="card demo-card">
-        <header class="demo-card__head">
-          <h2 class="card__title">Ant Design Vue</h2>
-        </header>
-
-        <div class="demo-block">
-          <h3 class="demo-block__title">文本提示</h3>
-          <p class="card__desc">调用 openModal 打开文本弹框，确认 resolve，取消或关闭 reject。</p>
-          <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleTextModal('ant')">
-              打开文本弹框
+            <button type="button" class="link-button link-button--primary" @click="handleConfigFormDrawer(panel.ui)">
+              打开表单抽屉
             </button>
           </div>
-          <p class="demo-result" :title="results.ant.text">{{ results.ant.text }}</p>
-        </div>
-
-        <div class="demo-block">
-          <h3 class="demo-block__title">删除确认</h3>
-          <p class="card__desc">onConfirm 返回异步任务，完成前确认按钮保持 loading，成功后关闭并 resolve。</p>
-          <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleDeleteModal('ant')">
-              打开删除弹框
-            </button>
-          </div>
-          <p class="demo-result" :title="results.ant.delete">{{ results.ant.delete }}</p>
-        </div>
-
-        <div class="demo-block">
-          <h3 class="demo-block__title">嵌入表单</h3>
-          <p class="card__desc">contentComponent 传入表单组件，contentRef 调用 validate 与 reset，底部通过 extraFooterButtons 追加重置按钮。</p>
-          <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleFormModal('ant')">
-              打开表单弹框
-            </button>
-          </div>
-          <p class="demo-result" :title="results.ant.form">{{ results.ant.form }}</p>
-        </div>
-      </article>
-    </section>
-
-    <section class="demo-grid">
-      <article class="card demo-card">
-        <header class="demo-card__head">
-          <h2 class="card__title">Pinia 状态</h2>
-        </header>
-        <p class="demo-desc">计数器：{{ counter.count }}，双倍值：{{ counter.doubled }}</p>
-        <div class="row">
-          <button type="button" class="link-button link-button--primary" @click="counter.increment">
-            加一
-          </button>
-          <button type="button" class="link-button" @click="counter.reset">重置</button>
-        </div>
-      </article>
-
-      <article class="card demo-card">
-        <header class="demo-card__head">
-          <h2 class="card__title">工具方法与 VueUse</h2>
-        </header>
-        <p class="demo-desc">当前时间：{{ currentTime }}</p>
-        <p class="demo-desc">防抖点击次数：{{ debouncedClicks }}</p>
-        <div class="row">
-          <button type="button" class="link-button link-button--primary" @click="handleDebouncedClick">
-            500ms 防抖点击
-          </button>
+          <p class="demo-result" :title="results[panel.ui].configForm">弹框：{{ results[panel.ui].configForm }}</p>
+          <p class="demo-result" :title="drawerResults[panel.ui].configForm">抽屉：{{ drawerResults[panel.ui].configForm }}</p>
         </div>
       </article>
     </section>
@@ -319,11 +383,6 @@ function handleDebouncedClick() {
 
 .demo-block .card__desc {
   font-size: 13px;
-}
-
-.demo-desc {
-  font-size: 13px;
-  color: var(--vc-color-text-secondary);
 }
 
 .demo-result {

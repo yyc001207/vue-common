@@ -5,6 +5,9 @@
 | 组件 | 文档 | 说明 |
 | --- | --- | --- |
 | Modal | [modal.md](./modal.md) | 函数式弹框，Promise 关闭、异步 loading、表单与自定义底部 |
+| Drawer | [drawer.md](./drawer.md) | 函数式抽屉，Promise 关闭、异步 loading、方向与尺寸配置 |
+| FormModal | [form-modal.md](./form-modal.md) | 基于 Modal 与 Form 派生的表单提交弹框，自动校验、提交 loading 与重置 |
+| FormDrawer | [form-drawer.md](./form-drawer.md) | 基于 Drawer 与 Form 派生的表单提交抽屉，遮罩默认不关闭 |
 | SearchForm | [search-form.md](./search-form.md) | 基于 Form 派生的搜索表单，补充搜索/重置按钮与事件 |
 | Form | [form.md](./form.md) | 配置式可编辑表单，内置常用规则与字段联动，按钮由调用方提供 |
 | QueryTable | [query-table.md](./query-table.md) | 搜索区 + 工具栏 + 表格 + 分页，列表与树形共用一份文档 |
@@ -38,7 +41,7 @@ SearchForm/
 4. 不需要复制 `src/main.ts`、`src/stores`、`src/router`，组件实现不依赖它们。
 5. 按目标项目的格式化与命名规范微调后即可直接调用。
 
-如果目标项目只需要 JS，可把 `types.ts` 中的类型合并到实现文件顶部后删除类型导入。`QueryTable` 额外依赖 `SearchForm`，`SearchForm` 又依赖 `Form`，复制步骤见 [query-table.md](./query-table.md#复制到其他项目)。
+如果目标项目只需要 JS，可把 `types.ts` 中的类型合并到实现文件顶部后删除类型导入。`FormModal` 额外依赖 `Modal` 与 `Form`，`FormDrawer` 额外依赖 `Drawer` 与 `Form`，复制步骤见各自文档；`QueryTable` 额外依赖 `SearchForm`，`SearchForm` 又依赖 `Form`，复制步骤见 [query-table.md](./query-table.md#复制到其他项目)。
 
 ## 新增组件检查清单
 

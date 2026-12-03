@@ -326,6 +326,8 @@ const fields: FormField[] = [
 
 ## 与 Modal 配合
 
+需要开箱即用的新建 / 编辑表单时，直接使用 [FormModal](./form-modal.md) 或 [FormDrawer](./form-drawer.md)；需要字段插槽等自定义能力时，再按下面的方式自行组合。
+
 表单不内置按钮，放进弹框时由 `openModal` 的 `onConfirm` 调用 `validate()`，校验失败时抛错即可保持弹框打开：
 
 ```ts

@@ -1,0 +1,83 @@
+import { ref } from 'vue'
+import { openDrawer } from '../Drawer/Drawer.ant'
+import FormAnt from '../Form/Form.ant.vue'
+import type { FormValues } from '../Form/types'
+import type { FormDrawerHandle, FormDrawerOptions } from './types'
+
+/** 校验失败时抛出的内部错误，由 onError 拦截，不传给调用方 */
+class FormDrawerValidateError extends Error {}
+
+/**
+ * 以函数调用方式打开一个带配置式表单的提交抽屉，基于 Ant Design Vue Drawer 与 Form 实现。
+ *
+ * 抽屉底部内置重置按钮；点击提交后先校验表单，校验通过执行 onSubmit，
+ * 异步提交期间提交按钮保持 loading，成功后关闭抽屉并 resolve 提交结果。
+ * 表单场景下点击遮罩默认不关闭，避免误触丢失输入。
+ *
+ * @typeParam T 提交成功后 Promise 的 resolve 数据类型，默认 unknown
+ * @param options 抽屉与表单配置
+ * @returns 带 `close`、`cancel`、`setConfirmLoading` 方法的 Promise
+ * @throws {DrawerCancelError} 点击取消按钮、关闭按钮、点击遮罩或按 ESC 时 reject
+ *
+ * @example
+ * const data = await openFormDrawer({
+ *   title: '新建用户',
+ *   fields: [
+ *     { name: 'name', label: '姓名', type: 'input', rules: [{ required: true }] },
+ *   ],
+ *   onSubmit: (values) => createUser(values),
+ * })
+ */
+export function openFormDrawer<T = unknown>(options: FormDrawerOptions<T>): FormDrawerHandle<T> {
+  const formRef = ref<InstanceType<typeof FormAnt> | null>(null)
+  /** 表单当前值，由 Form 的 update:modelValue 事件持续同步 */
+  let values: FormValues = { ...options.initialValues }
+
+  return openDrawer<T>({
+    title: options.title,
+    size: options.size ?? 480,
+    placement: options.placement,
+    maskClosable: options.maskClosable ?? false,
+    closeOnEsc: options.closeOnEsc,
+    className: options.className,
+    contentComponent: FormAnt,
+    contentRef: formRef,
+    contentProps: {
+      fields: options.fields,
+      modelValue: { ...options.initialValues },
+      columnCount: options.columnCount,
+      rowGap: options.rowGap,
+      labelPosition: options.labelPosition,
+      labelWidth: options.labelWidth,
+      disabled: options.disabled,
+      'onUpdate:modelValue': (next: FormValues) => {
+        values = next
+      },
+    },
+    confirmText: options.confirmText ?? '提交',
+    cancelText: options.cancelText ?? '取消',
+    extraFooterButtons:
+      options.showReset === false
+        ? undefined
+        : [
+            {
+              text: options.resetText ?? '重置',
+              onClick: () => formRef.value?.reset(),
+            },
+          ],
+    onConfirm: async () => {
+      const form = formRef.value
+      if (!form) throw new Error('表单尚未初始化')
+      const valid = await form.validate()
+      if (!valid) {
+        options.onInvalid?.()
+        throw new FormDrawerValidateError('表单校验未通过')
+      }
+      return options.onSubmit({ ...values })
+    },
+    onError: (error) => {
+      if (error instanceof FormDrawerValidateError) return
+      options.onError?.(error)
+    },
+  })
+}
