@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Row extends object">
 import {
+  ElDivider,
   ElLoading,
   ElPagination,
   ElTable,
@@ -409,9 +410,13 @@ defineExpose<QueryTableExpose>({
       />
     </div>
 
+    <ElDivider v-if="showSearch && fields.length > 0" class="query-table__divider" />
+
     <div v-if="$slots.toolbar" :class="toolbarClass">
       <slot name="toolbar" />
     </div>
+
+    <ElDivider v-if="$slots.toolbar" class="query-table__divider" />
 
     <div ref="tableWrapRef" class="query-table__table">
       <ElTable
@@ -501,6 +506,11 @@ defineExpose<QueryTableExpose>({
 
 .query-table__toolbar :deep(.el-button + .el-button) {
   margin-left: 0;
+}
+
+.query-table__divider {
+  margin: 0;
+  border-top-color: var(--el-border-color-lighter);
 }
 
 .query-table__table {

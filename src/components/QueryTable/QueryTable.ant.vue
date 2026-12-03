@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="Row extends object">
-import { Pagination, Table } from 'ant-design-vue'
+import { Divider, Pagination, Table } from 'ant-design-vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { TableColumnsType, TableProps } from 'ant-design-vue'
 import SearchFormAnt from '../SearchForm/SearchForm.ant.vue'
@@ -500,9 +500,13 @@ defineExpose<QueryTableExpose>({
       />
     </div>
 
+    <Divider v-if="showSearch && fields.length > 0" class="query-table__divider" />
+
     <div v-if="$slots.toolbar" :class="toolbarClass">
       <slot name="toolbar" />
     </div>
+
+    <Divider v-if="$slots.toolbar" class="query-table__divider" />
 
     <div ref="tableWrapRef" class="query-table__table">
       <Table
@@ -571,6 +575,11 @@ defineExpose<QueryTableExpose>({
 
 .query-table__toolbar--right {
   justify-content: flex-end;
+}
+
+.query-table__divider {
+  margin: 0;
+  border-top-color: rgba(5, 5, 5, 0.04);
 }
 
 .query-table__table {
