@@ -30,6 +30,10 @@ const props = withDefaults(defineProps<QueryTableProps<Row>>(), {
   showPagination: true,
   emptyText: '暂无数据',
   border: false,
+  tree: false,
+  childrenKey: 'children',
+  defaultExpandAll: true,
+  treeIndent: 16,
   fitHeight: false,
   debounce: 300,
 })
@@ -51,6 +55,8 @@ const isNarrow = ref(false)
 const tableWrapRef = ref<HTMLElement | null>(null)
 /** 跟随父容器时的表体滚动高度，未开启 fitHeight 时为 undefined */
 const tableScrollY = ref<number>()
+/** 树形数据展开的行主键，defaultExpandAll 时在数据加载后同步 */
+const expandedRowKeys = ref<(string | number)[]>([])
 let tableResizeObserver: ResizeObserver | null = null
 
 /** 固定表头并保留横向滚动，y 未设置时表体自然展开 */
@@ -211,17 +217,52 @@ async function fetchData() {
     if (seq !== requestSeq) return
     list.value = result.list
     total.value = result.total
+    syncTreeExpandedKeys()
     emit('loaded', result)
   } catch (error) {
     if (seq !== requestSeq) return
     list.value = []
     total.value = 0
+    expandedRowKeys.value = []
     emit('error', error)
   } finally {
     if (seq === requestSeq) {
       loading.value = false
     }
   }
+}
+
+/** 收集所有含子节点的行主键，用于树形数据默认展开 */
+function collectExpandedKeys(rows: Row[]): (string | number)[] {
+  const keys: (string | number)[] = []
+  const stack = [...rows]
+  while (stack.length > 0) {
+    const row = stack.pop()
+    if (!row) continue
+    const record = row as unknown as Record<string, unknown>
+    const children = record[props.childrenKey]
+    if (!Array.isArray(children) || children.length === 0) continue
+    const key = record[props.rowKey]
+    if (typeof key === 'string' || typeof key === 'number') keys.push(key)
+    stack.push(...(children as Row[]))
+  }
+  return keys
+}
+
+/** 数据加载后同步树形展开状态；非树形模式保持收起 */
+function syncTreeExpandedKeys() {
+  expandedRowKeys.value = props.tree && props.defaultExpandAll
+    ? collectExpandedKeys(list.value)
+    : []
+}
+
+/**
+ * 用户手动展开或收起后同步受控的展开主键。
+ *
+ * @param keys 当前展开的行主键
+ */
+function handleExpandedRowsChange(keys: (string | number)[]) {
+  expandedRowKeys.value = [...keys]
 }
 
 /** 按容器真实高度减去表头高度设置表体滚动区域，表头固定 */
@@ -468,12 +509,16 @@ defineExpose<QueryTableExpose>({
         :columns="antColumns"
         :data-source="list"
         :row-key="rowKey"
+        :children-column-name="childrenKey"
+        :expanded-row-keys="tree ? expandedRowKeys : undefined"
+        :indent-size="tree ? treeIndent : undefined"
         :loading="loading"
         :bordered="border"
         :pagination="false"
         :row-selection="rowSelection"
         :scroll="tableScroll"
         @change="handleTableChange"
+        @expanded-rows-change="handleExpandedRowsChange"
       >
         <template #bodyCell="{ column, record, index, text }">
           <slot

@@ -31,15 +31,18 @@ export type TreeVisitCallback<T, R> = (node: TreeNode<T>, context: TreeVisitCont
  * @param childrenKey 子节点字段
  */
 function stripEmptyChildren<T extends object>(nodes: TreeNode<T>[], childrenKey: string) {
-  nodes.forEach((node) => {
+  const stack = [...nodes]
+  while (stack.length > 0) {
+    const node = stack.pop()
+    if (!node) continue
     const record = node as Record<string, unknown>
     const children = record[childrenKey]
     if (!Array.isArray(children) || children.length === 0) {
       delete record[childrenKey]
-      return
+      continue
     }
-    stripEmptyChildren(children as TreeNode<T>[], childrenKey)
-  })
+    stack.push(...(children as TreeNode<T>[]))
+  }
 }
 
 /**
@@ -126,8 +129,17 @@ export function treeToList<T extends object>(
   return list
 }
 
+/** DFS 遍历栈帧，保存节点及其上下文 */
+interface TreeVisitFrame<T> {
+  node: TreeNode<T>
+  parent?: TreeNode<T>
+  depth: number
+  index: number
+}
+
 /**
  * 深度优先先序遍历树，每个节点都会调用一次回调，回调返回值按遍历顺序收集。
+ * 使用显式栈实现，避免层级过深时递归调用栈溢出。
  *
  * @typeParam T 节点类型
  * @typeParam R 回调返回值类型
@@ -146,17 +158,34 @@ export function dfsTree<T extends object, R = void>(
 ): R[] {
   const childrenKey = options.childrenKey ?? 'children'
   const results: R[] = []
+  const stack: TreeVisitFrame<T>[] = []
 
-  const visit = (nodes: TreeNode<T>[], parent: TreeNode<T> | undefined, depth: number) => {
-    nodes.forEach((node, index) => {
-      results.push(callback(node, { parent, depth, index }))
-      const children = (node as Record<string, unknown>)[childrenKey]
-      if (Array.isArray(children) && children.length > 0) {
-        visit(children as TreeNode<T>[], node, depth + 1)
-      }
-    })
+  for (let index = tree.length - 1; index >= 0; index -= 1) {
+    stack.push({ node: tree[index], depth: 0, index })
   }
 
-  visit(tree, undefined, 0)
+  while (stack.length > 0) {
+    const frame = stack.pop()
+    if (!frame) continue
+    results.push(
+      callback(frame.node, {
+        parent: frame.parent,
+        depth: frame.depth,
+        index: frame.index,
+      }),
+    )
+
+    const children = (frame.node as Record<string, unknown>)[childrenKey]
+    if (!Array.isArray(children) || children.length === 0) continue
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      stack.push({
+        node: children[index] as TreeNode<T>,
+        parent: frame.node,
+        depth: frame.depth + 1,
+        index,
+      })
+    }
+  }
+
   return results
 }

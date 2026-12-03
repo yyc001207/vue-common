@@ -9,7 +9,7 @@
 - 调用式组件示例：`Modal` 基于 `ElDialog` / Ant Design Vue `Modal` 实现函数式弹框，支持 Promise 异步关闭、表单校验、异步删除加载与手动关闭。
 - 搜索表单：`SearchForm` 基于组件库 Form 与 Row/Col 栅格布局，支持多种字段与异步选项，通过 `columns` 控制每行字段数（1-4）。
 - 查询表格：`QueryTable` 封装搜索区、工具栏、表格与分页，内部维护查询、分页、排序、列筛选与行选择状态，父组件只提供 `query` 方法与最终参数回调，并通过 ref 暴露 `refresh`、`reset`、`getParams`、`clearSelection`。单元格使用 `cell-列key` 插槽自定义，列配置 `filterField` 可把表头筛选与搜索区同名字段双向联动；开启 `fitHeight` 后表体按真实可用高度内部滚动。
-- 树形表格：`TreeTable` 基于 `ElTable` / `Table` 的树形能力渲染树数据；`src/utils/tree.ts` 提供 `listToTree`、`treeToList` 与 `dfsTree`。
+- 树形表格：`QueryTable` 支持 `tree` 模式，直接渲染 `listToTree` 生成的树数据；`src/utils/tree.ts` 提供 `listToTree`、`treeToList` 与 `dfsTree`。
 - 工具方法：防抖、节流、深拷贝、日期格式化等统一收口到 `src/utils`。
 - 完整生态：Vue Router 路由、Pinia 状态管理、VueUse 组合式工具开箱即用。
 - 文档规范：`AGENTS.md` 约束开发行为，`docs/` 记录依赖与组件移植方式。
@@ -54,7 +54,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal、SearchForm、QueryTable 与 TreeTable 的两套实现，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal、SearchForm、QueryTable 与 QueryTable 树形模式的两套实现，不需要环境变量切换。
 
 ## 目录结构
 
@@ -75,14 +75,10 @@ vue-common/
 │   │   │   ├── types.ts
 │   │   │   ├── SearchForm.element.vue
 │   │   │   └── SearchForm.ant.vue
-│   │   ├── QueryTable/        # 搜索 + 工具栏 + 表格 + 分页
+│   │   ├── QueryTable/        # 搜索 + 工具栏 + 表格 + 分页 + 树形模式
 │   │   │   ├── types.ts
 │   │   │   ├── QueryTable.element.vue
 │   │   │   └── QueryTable.ant.vue
-│   │   └── TreeTable/         # 树形表格
-│   │       ├── types.ts
-│   │       ├── TreeTable.element.vue
-│   │       └── TreeTable.ant.vue
 │   ├── assets/                # 参与构建的资源（需 import 引入）
 │   ├── router/
 │   │   └── index.ts           # 路由表

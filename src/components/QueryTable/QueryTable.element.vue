@@ -35,6 +35,10 @@ const props = withDefaults(defineProps<QueryTableProps<Row>>(), {
   showPagination: true,
   emptyText: '暂无数据',
   border: false,
+  tree: false,
+  childrenKey: 'children',
+  defaultExpandAll: true,
+  treeIndent: 16,
   fitHeight: false,
   debounce: 300,
 })
@@ -417,6 +421,9 @@ defineExpose<QueryTableExpose>({
         :data="list"
         :height="tableHeight"
         :row-key="rowKey"
+        :tree-props="tree ? { children: childrenKey } : undefined"
+        :default-expand-all="tree ? defaultExpandAll : false"
+        :indent="tree ? treeIndent : undefined"
         :border="border"
         :empty-text="emptyText"
         @selection-change="handleSelectionChange"

@@ -117,6 +117,14 @@ export interface QueryTableProps<Row = QueryTableRow> {
   emptyText?: string
   /** 是否显示表格边框 @default false */
   border?: boolean
+  /** 是否以树形结构渲染数据 @default false */
+  tree?: boolean
+  /** 树形子节点字段名 @default children */
+  childrenKey?: string
+  /** 树形数据是否默认展开全部 @default true */
+  defaultExpandAll?: boolean
+  /** 树形层级缩进，单位像素 @default 16 */
+  treeIndent?: number
   /**
    * 是否让表格高度跟随父容器。
    * 开启后父容器需要有确定高度，表头固定、表体按真实可用高度内部滚动。

@@ -40,7 +40,7 @@ const routes: RouteRecordRaw[] = [
     path: '/tree-table',
     name: 'tree-table',
     component: () => import('../views/TreeTableView.vue'),
-    meta: { title: '树形表格' },
+    meta: { title: '树形表格', wide: true, fill: true },
   },
   {
     path: '/:pathMatch(.*)*',

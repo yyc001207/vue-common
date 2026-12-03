@@ -1,16 +1,34 @@
 <script setup lang="ts">
-import TreeTableAnt from '../components/TreeTable/TreeTable.ant.vue'
-import TreeTableElement from '../components/TreeTable/TreeTable.element.vue'
+import { ref } from 'vue'
+import QueryTableAnt from '../components/QueryTable/QueryTable.ant.vue'
+import QueryTableElement from '../components/QueryTable/QueryTable.element.vue'
+import type {
+  QueryTableExpose,
+  QueryTableParams,
+  QueryTableResult,
+} from '../components/QueryTable/types'
+import type { SearchFormValues } from '../components/SearchForm/types'
 import { dfsTree, listToTree, treeToList } from '../utils'
+import type { TreeNode } from '../utils'
 import {
   demoDepartments,
+  treeSearchFields,
   treeTableColumns,
 } from './demo/treeTableConfig'
+import type { DemoDepartment } from './demo/treeTableConfig'
+
+type DemoUi = 'element' | 'ant'
+
+const toolbarAlign = ref<'left' | 'right'>('left')
+const elementTableRef = ref<QueryTableExpose | null>(null)
+const antTableRef = ref<QueryTableExpose | null>(null)
+const elementLog = ref('尚未发起查询')
+const antLog = ref('尚未发起查询')
 
 const treeData = listToTree(demoDepartments)
 const restoredList = treeToList(treeData)
 
-/** DFS 收集每个节点的名称与深度，用于演示回调返回值 */
+/** DFS 收集节点名称与深度，用于展示遍历结果统计 */
 const dfsResults = dfsTree(treeData, (node, context) => ({
   name: node.name,
   depth: context.depth,
@@ -29,79 +47,317 @@ const depthSummary = (() => {
     .join('，')
 })()
 
-/** 以缩进文本展示 DFS 遍历顺序 */
-const dfsText = dfsResults
-  .map((item) => `${'  '.repeat(item.depth)}${item.depth > 0 ? '└ ' : ''}${item.name}`)
-  .join('\n')
+/**
+ * 按搜索条件过滤树：保留命中节点及其子树，并补齐祖先节点。
+ *
+ * @param search 搜索表单值
+ * @returns 过滤后的树形数据
+ */
+function filterTreeData(search: SearchFormValues): TreeNode<DemoDepartment>[] {
+  const keyword = typeof search.keyword === 'string' ? search.keyword.trim() : ''
+  const owner = typeof search.owner === 'string' ? search.owner.trim() : ''
+  if (!keyword && !owner) return treeData
+
+  const flat = treeToList(treeData)
+  const parentMap = new Map<string, string>()
+  const childrenMap = new Map<string, string[]>()
+
+  flat.forEach((item) => {
+    const id = String(item.id)
+    const parentId = item.parentId
+    if (parentId === null || parentId === undefined) return
+    const parentKey = String(parentId)
+    parentMap.set(id, parentKey)
+    const children = childrenMap.get(parentKey) ?? []
+    children.push(id)
+    childrenMap.set(parentKey, children)
+  })
+
+  const visible = new Set<string>()
+  flat.forEach((item) => {
+    const matchesKeyword = !keyword || item.name.includes(keyword)
+    const matchesOwner = !owner || item.owner.includes(owner)
+    if (matchesKeyword && matchesOwner) visible.add(String(item.id))
+  })
+
+  // 命中节点的子树一并保留
+  const childStack = [...visible]
+  while (childStack.length > 0) {
+    const id = childStack.pop()
+    if (!id) continue
+    const children = childrenMap.get(id) ?? []
+    children.forEach((childId) => {
+      if (visible.has(childId)) return
+      visible.add(childId)
+      childStack.push(childId)
+    })
+  }
+
+  // 补齐命中节点与子树节点的祖先，保证树结构完整
+  const withAncestors = new Set(visible)
+  const ancestorStack = [...visible]
+  while (ancestorStack.length > 0) {
+    const id = ancestorStack.pop()
+    if (!id) continue
+    const parentId = parentMap.get(id)
+    if (!parentId || withAncestors.has(parentId)) continue
+    withAncestors.add(parentId)
+    ancestorStack.push(parentId)
+  }
+
+  return listToTree(flat.filter((item) => withAncestors.has(String(item.id))))
+}
+
+/**
+ * 模拟服务端查询：按搜索条件过滤树后返回根节点列表。
+ *
+ * @param params 组件内部维护的查询参数
+ * @returns 过滤后的树形列表与节点总数
+ */
+async function queryDepartments(
+  params: QueryTableParams,
+): Promise<QueryTableResult<TreeNode<DemoDepartment>>> {
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 300)
+  })
+  const list = filterTreeData(params.search)
+  return {
+    list,
+    total: treeToList(list).length,
+  }
+}
+
+/**
+ * 记录最近一次查询条件。
+ *
+ * @param ui 当前实现
+ * @param params 最终查询参数
+ */
+function handleQueryChange(ui: DemoUi, params: QueryTableParams) {
+  const text = `search=${JSON.stringify(params.search)}`
+  if (ui === 'ant') {
+    antLog.value = text
+  } else {
+    elementLog.value = text
+  }
+}
+
+/** 调用 Element Plus 版本的 refresh 方法 */
+function refreshElement() {
+  void elementTableRef.value?.refresh()
+}
+
+/** 调用 Element Plus 版本的 reset 方法 */
+function resetElement() {
+  void elementTableRef.value?.reset()
+}
+
+/** 调用 Ant Design Vue 版本的 refresh 方法 */
+function refreshAnt() {
+  void antTableRef.value?.refresh()
+}
+
+/** 调用 Ant Design Vue 版本的 reset 方法 */
+function resetAnt() {
+  void antTableRef.value?.reset()
+}
 </script>
 
 <template>
-  <div class="page">
-    <header class="page-head">
+  <div class="page demo-page">
+    <header class="demo-head">
       <h1>树形表格</h1>
       <p class="muted">
-        源数据是扁平列表，先通过 listToTree 转成树，再交给两套 TreeTable 渲染；treeToList 可还原列表，dfsTree 用于遍历节点。
+        扁平列表经 listToTree 转成树后交给 QueryTable 的 tree 模式；搜索区、工具栏与列表页一致，表体按卡片真实高度滚动。
+      </p>
+      <p class="muted demo-summary">
+        平铺 {{ demoDepartments.length }} 条 · 根节点 {{ treeData.length }} 个 · treeToList {{ restoredList.length }} 条 · DFS {{ dfsResults.length }} 个节点 · 最大深度 {{ maxDepth }}（{{ depthSummary }}）
       </p>
     </header>
 
-    <section class="card">
-      <h2 class="card__title">数据转换与遍历</h2>
-      <div class="row">
-        <span class="tree-stat">原始列表 {{ demoDepartments.length }} 条</span>
-        <span class="tree-stat">根节点 {{ treeData.length }} 个</span>
-        <span class="tree-stat">treeToList {{ restoredList.length }} 条</span>
-        <span class="tree-stat">DFS {{ dfsResults.length }} 个节点</span>
-        <span class="tree-stat">最大深度 {{ maxDepth }}</span>
+    <section class="card demo-toolbar">
+      <div class="demo-toolbar__info">
+        <h2 class="card__title">工具栏对齐与公共方法</h2>
+        <p class="muted">
+          toolbar-align 控制左右对齐；刷新、重置通过 ref 调用组件方法。
+        </p>
       </div>
-      <p class="muted">{{ depthSummary }}</p>
+      <div class="row">
+        <button
+          type="button"
+          class="link-button"
+          :class="{ 'link-button--primary': toolbarAlign === 'left' }"
+          @click="toolbarAlign = 'left'"
+        >
+          左对齐
+        </button>
+        <button
+          type="button"
+          class="link-button"
+          :class="{ 'link-button--primary': toolbarAlign === 'right' }"
+          @click="toolbarAlign = 'right'"
+        >
+          右对齐
+        </button>
+      </div>
     </section>
 
-    <section class="tree-grid">
-      <article class="card">
-        <h2 class="card__title">Element Plus 实现</h2>
-        <p class="card__desc">
-          ElTable 通过 row-key 与 tree-props 识别树形数据，默认展开全部节点。
-        </p>
-        <TreeTableElement :data="treeData" :columns="treeTableColumns" border />
+    <section class="demo-grid">
+      <article class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Element Plus</h2>
+        </header>
+        <p class="demo-log" :title="elementLog">{{ elementLog }}</p>
+        <QueryTableElement
+          ref="elementTableRef"
+          :columns="treeTableColumns"
+          :fields="treeSearchFields"
+          :query="queryDepartments"
+          :toolbar-align="toolbarAlign"
+          :search-columns="2"
+          :show-pagination="false"
+          fit-height
+          tree
+          border
+          @query-change="(params) => handleQueryChange('element', params)"
+        >
+          <template #toolbar>
+            <ElButton type="primary" @click="refreshElement">刷新</ElButton>
+            <ElButton @click="resetElement">重置</ElButton>
+          </template>
+        </QueryTableElement>
       </article>
 
-      <article class="card">
-        <h2 class="card__title">Ant Design Vue 实现</h2>
-        <p class="card__desc">
-          Table 通过 children 字段识别层级，default-expand-all-rows 控制默认展开。
-        </p>
-        <TreeTableAnt :data="treeData" :columns="treeTableColumns" border />
+      <article class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Ant Design Vue</h2>
+        </header>
+        <p class="demo-log" :title="antLog">{{ antLog }}</p>
+        <QueryTableAnt
+          ref="antTableRef"
+          :columns="treeTableColumns"
+          :fields="treeSearchFields"
+          :query="queryDepartments"
+          :toolbar-align="toolbarAlign"
+          :search-columns="2"
+          :show-pagination="false"
+          fit-height
+          tree
+          border
+          @query-change="(params) => handleQueryChange('ant', params)"
+        >
+          <template #toolbar>
+            <AButton type="primary" @click="refreshAnt">刷新</AButton>
+            <AButton @click="resetAnt">重置</AButton>
+          </template>
+        </QueryTableAnt>
       </article>
-    </section>
-
-    <section class="card">
-      <h2 class="card__title">DFS 遍历结果</h2>
-      <p class="card__desc">
-        dfsTree 按先序返回每个节点，回调中可以读取 depth、parent 与同级 index。
-      </p>
-      <pre class="code">{{ dfsText }}</pre>
     </section>
   </div>
 </template>
 
 <style scoped>
-.tree-grid {
+.demo-page {
+  flex: 1;
+  min-height: 0;
+  gap: 16px;
+}
+
+.demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.demo-head h1 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.demo-head .muted {
+  font-size: 13px;
+}
+
+.demo-summary {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+
+.demo-toolbar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.demo-toolbar__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.demo-toolbar .card__title {
+  font-size: 15px;
+}
+
+.demo-toolbar .muted {
+  font-size: 12px;
+}
+
+.demo-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-.tree-stat {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--vc-color-primary-soft);
-  color: var(--vc-color-primary);
-  font-size: 13px;
+.demo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 16px;
 }
 
-@media (max-width: 1000px) {
-  .tree-grid {
+.demo-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-card__head .card__title {
+  font-size: 16px;
+}
+
+.demo-log {
+  margin: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--vc-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .demo-page {
+    flex: none;
+  }
+
+  .demo-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .demo-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-card {
+    height: 620px;
   }
 }
 </style>

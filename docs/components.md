@@ -370,6 +370,10 @@ Ant Design Vue 版本只需把导入路径换成 `SearchForm.ant.vue`，其余�
 | showPagination | boolean | true | 是否显示分页 |
 | emptyText | string | 暂无数据 | 空状态文案，可被 empty 插槽覆盖 |
 | border | boolean | false | 是否显示表格边框 |
+| tree | boolean | false | 是否以树形结构渲染数据 |
+| childrenKey | string | children | 树形子节点字段名 |
+| defaultExpandAll | boolean | true | 树形数据是否默认展开全部 |
+| treeIndent | number | 16 | 树形层级缩进，单位像素 |
 | fitHeight | boolean | false | 是否让表格高度跟随父容器，开启后表头固定、表体按真实可用高度内部滚动 |
 | debounce | number | 300 | 搜索、重置、翻页、排序与筛选的防抖时长（毫秒） |
 
@@ -586,6 +590,34 @@ function handleSelectionChange(rows: User[]) {
 
 Ant Design Vue 版本只需要把导入路径换成 `QueryTable.ant.vue`，其余参数、事件、插槽与暴露方法完全一致。
 
+### 树形数据
+
+开启 `tree` 后，`query` 返回的 `list` 应为树形数组，每项通过 `childrenKey` 挂载子节点，通常配合 `showPagination=false` 使用。`defaultExpandAll` 控制默认展开，`treeIndent` 控制层级缩进。
+
+```vue
+<script setup lang="ts">
+import QueryTable from '@/components/QueryTable/QueryTable.element.vue'
+import { listToTree } from '@/utils'
+
+const tree = listToTree(list)
+
+async function queryTree() {
+  return { list: tree, total: tree.length }
+}
+</script>
+
+<template>
+  <QueryTable
+    :columns="columns"
+    :query="queryTree"
+    :show-pagination="false"
+    tree
+  />
+</template>
+```
+
+Ant Design Vue 版本只需要替换导入路径；异步数据加载完成后，组件会自动按 `defaultExpandAll` 同步展开状态。树形模式下搜索区、工具栏、单元格插槽、加载与空状态等能力与普通表格一致，演示页同时展示了按条件过滤树并保留祖先节点的用法。
+
 ### 交互与状态说明
 
 - 搜索、重置、翻页、排序与筛选统一使用尾随防抖，默认 300ms，可用 `debounce` 调整；连续操作只会发起一次请求。
@@ -613,90 +645,7 @@ Ant Design Vue 版本只需要把导入路径换成 `QueryTable.ant.vue`，其�
 3. 目标项目安装并注册对应 UI 库并引入样式。
 4. 按目标项目路径调整 `import`，组件不依赖本工程的 store、路由或路径别名。
 
-## 5. TreeTable
-
-树形表格，接收已经组织好的树形数据，基于组件库自身的树形表格能力渲染：Element Plus 使用 `ElTable` 的 `row-key` + `tree-props`，Ant Design Vue 使用 `Table` 的 `children` 字段与默认展开配置。单元格内容通过 `cell-列key` 插槽自定义。
-
-- Element Plus 实现：[TreeTable.element.vue](../src/components/TreeTable/TreeTable.element.vue)
-- Ant Design Vue 实现：[TreeTable.ant.vue](../src/components/TreeTable/TreeTable.ant.vue)
-- 共享类型：[types.ts](../src/components/TreeTable/types.ts)
-
-### 参数
-
-| 参数 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| data | Row[] | - | 树形数据，子节点默认放在 children 字段 |
-| columns | TreeTableColumn[] | - | 列配置 |
-| rowKey | string | id | 行数据主键字段名 |
-| childrenKey | string | children | 子节点字段名 |
-| defaultExpandAll | boolean | true | 是否默认展开全部节点 |
-| indent | number | 16 | 层级缩进，单位像素 |
-| border | boolean | false | 是否显示表格边框 |
-| loading | boolean | false | 是否显示加载状态 |
-| emptyText | string | 暂无数据 | 空状态文案 |
-
-### 列配置
-
-| 属性 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| key | string | 是 | 列的稳定标识，同时作为单元格插槽名 |
-| title | string | 是 | 表头文案 |
-| dataIndex | string | 否 | 取值字段，未设置时使用 key |
-| width | number \| string | 否 | 固定列宽 |
-| minWidth | number | 否 | 最小列宽 |
-| align | left \| center \| right | 否 | 内容对齐方式，默认 left |
-| fixed | left \| right | 否 | 固定列位置 |
-| ellipsis | boolean | 否 | 内容超出时省略并显示提示 |
-
-### 插槽
-
-| 插槽 | 参数 | 说明 |
-| --- | --- | --- |
-| cell-列key | { row, index } | 自定义单元格内容，例如 `#cell-name="{ row }"` |
-| empty | - | 自定义空状态 |
-
-### 用法
-
-组件只接收树形数据，扁平列表需要先用 `listToTree` 转换：
-
-```vue
-<script setup lang="ts">
-import TreeTable from '@/components/TreeTable/TreeTable.element.vue'
-import type { TreeTableColumn } from '@/components/TreeTable/types'
-import { listToTree } from '@/utils'
-
-type Department = {
-  id: number
-  parentId: number | null
-  name: string
-  owner: string
-}
-
-const columns: TreeTableColumn[] = [
-  { key: 'name', title: '部门名称', dataIndex: 'name', minWidth: 220 },
-  { key: 'owner', title: '负责人', dataIndex: 'owner', width: 120 },
-]
-
-const list: Department[] = [
-  { id: 1, parentId: null, name: '总部', owner: '王总' },
-  { id: 2, parentId: 1, name: '研发部', owner: '张伟' },
-]
-
-const tree = listToTree(list)
-</script>
-
-<template>
-  <TreeTable :data="tree" :columns="columns" border />
-</template>
-```
-
-Ant Design Vue 版本只需要把导入路径换成 `TreeTable.ant.vue`，参数、插槽与行为完全一致。
-
-### 复制到其他项目
-
-复制 `src/components/TreeTable` 下的 `types.ts` 与目标 UI 库对应实现即可；组件只依赖对应 UI 库与共享类型，树形数据由使用方准备，不依赖 `src/utils`。
-
-## 6. 复制到其他项目
+## 5. 复制到其他项目
 
 以 `SearchForm` 为例：
 
@@ -708,7 +657,7 @@ Ant Design Vue 版本只需要把导入路径换成 `TreeTable.ant.vue`，参数
 
 如果目标项目只需要 JS，可把 `types.ts` 中的类型合并到实现文件顶部后删除类型导入。
 
-## 7. 工具方法移植
+## 6. 工具方法移植
 
 `src/utils/index.ts` 提供日期格式化、有效性判断，并统一导出 `debounce`、`throttle`、`cloneDeep` 与树工具方法。
 
@@ -719,6 +668,8 @@ Ant Design Vue 版本只需要把导入路径换成 `TreeTable.ant.vue`，参数
 | listToTree | (list, options?) => TreeNode[] | 扁平列表转树，找不到父节点的节点作为根节点，保持原始兄弟顺序 |
 | treeToList | (tree, options?) => T[] | 深度优先先序转回扁平列表，返回值不包含 children |
 | dfsTree | (tree, callback, options?) => R[] | 深度优先先序遍历，回调返回值按遍历顺序收集为数组 |
+
+以上方法均使用迭代实现（显式栈），避免层级过深时递归调用栈溢出。
 
 字段配置：
 
@@ -746,7 +697,7 @@ const names = dfsTree(tree, (node, { depth }) => `${'-'.repeat(depth)}${node.nam
 - 工具方法不依赖 Vue、UI 库与项目状态，可以整文件直接复制。
 - 日期插件（如 `relativeTime`）如需启用，在复制后的文件内统一 `dayjs.extend`。
 
-## 8. 新增组件检查清单
+## 7. 新增组件检查清单
 
 1. 使用 PascalCase 目录，类型统一放在 `types.ts`。
 2. 同时提供 `.element.ts` 与 `.ant.ts`（或同名 `.vue`）两份实现，函数签名与返回值一致。

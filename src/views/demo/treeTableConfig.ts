@@ -1,4 +1,5 @@
-import type { TreeTableColumn } from '../../components/TreeTable/types'
+import type { QueryTableColumn } from '../../components/QueryTable/types'
+import type { SearchField } from '../../components/SearchForm/types'
 
 /** 演示页使用的部门平铺数据 */
 export type DemoDepartment = {
@@ -27,8 +28,24 @@ export const demoDepartments: DemoDepartment[] = [
   { id: 14, parentId: 12, name: '人力组', owner: '马颖', headcount: 2 },
 ]
 
+/** 树形表格搜索字段配置 */
+export const treeSearchFields: SearchField[] = [
+  {
+    name: 'keyword',
+    label: '部门名称',
+    type: 'input',
+    placeholder: '请输入部门名称',
+  },
+  {
+    name: 'owner',
+    label: '负责人',
+    type: 'input',
+    placeholder: '请输入负责人',
+  },
+]
+
 /** 树形表格列配置 */
-export const treeTableColumns: TreeTableColumn[] = [
+export const treeTableColumns: QueryTableColumn[] = [
   {
     key: 'name',
     title: '部门名称',
