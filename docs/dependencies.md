@@ -115,12 +115,12 @@ SearchForm/
 ### lodash-es
 
 - 必须是 ESM 版本，禁止安装或引入 `lodash` 全量包，避免产物膨胀与 CommonJS 兼容问题。
-- 只允许在 `src/utils` 中直接 `import { debounce, throttle, cloneDeep } from 'lodash-es'`，再由 `src/utils/index.ts` 统一导出。
-- 业务代码从 `src/utils` 引入，禁止跨层直接依赖 lodash-es，便于后续替换实现。
+- 只允许在 `src/utils` 中直接 `import { debounce, throttle, cloneDeep } from 'lodash-es'`，再由 `src/utils/lodash.ts` 按需导出。
+- 业务代码从 `src/utils/lodash.ts` 引入，禁止跨层直接依赖 lodash-es，便于后续替换实现。
 
 ### dayjs
 
-- 仅用于日期格式化与计算，统一封装在 `src/utils/index.ts` 的 `formatDate`、`isValidDate` 中。
+- 仅用于日期格式化与计算，统一封装在 `src/utils/dayjs.ts` 的 `formatDate`、`isValidDate` 与 `setupDayjsLocale` 中。
 - 需要 `relativeTime`、`utc` 等插件时，在 `src/utils` 内统一 `dayjs.extend`，禁止在组件里各自扩展。
 - 禁止再引入 moment.js 等其他日期库，避免包体与 API 重复。
 

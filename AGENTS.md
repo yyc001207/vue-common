@@ -34,7 +34,7 @@
   - `src/components/SearchForm/SearchForm.ant.vue`
 - `src/router/`：路由表与路由守卫，页面组件必须懒加载。
 - `src/stores/`：Pinia store，使用 setup 写法，文件名与 store 名一致。
-- `src/utils/`：通用方法，lodash-es 与 dayjs 只能在此目录直接引入并统一导出。
+- `src/utils/`：通用方法按职责拆分为独立文件，lodash-es 与 dayjs 只能在此目录直接引入；业务侧从具体文件引入，不提供 `index.ts` 统一出口。
 - `src/composables/`：可复用的组合式函数，目录不存在时按需创建。
 - `src/views/`：页面级组件，只负责组装组件与调用 store、路由、工具方法，禁止直接导入 UI 库。
 - `src/assets/`：需要经过构建处理的资源，必须通过 `import` 引入后使用。

@@ -9,7 +9,7 @@ import './style.css'
 import App from './App.vue'
 import { router } from './router'
 import { pinia } from './stores'
-import { setupDayjsLocale } from './utils'
+import { setupDayjsLocale } from './utils/dayjs'
 
 setupDayjsLocale()
 

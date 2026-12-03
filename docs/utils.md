@@ -1,8 +1,47 @@
 # 工具方法移植
 
-`src/utils/index.ts` 提供日期格式化、有效性判断，并统一导出 `debounce`、`throttle`、`cloneDeep` 与树工具方法。
+`src/utils` 按职责拆分为独立文件，业务侧直接从具体文件引入，不经过 `index.ts` 统一出口。
 
-树工具位于 `src/utils/tree.ts`：
+## 日期：dayjs.ts
+
+`src/utils/dayjs.ts` 统一引入 dayjs 并封装：
+
+| 方法 | 签名 | 说明 |
+| --- | --- | --- |
+| setupDayjsLocale | () => void | 设置 dayjs 中文语言包，供 Ant Design Vue 日期面板使用 |
+| formatDate | (value, pattern?) => string | 按指定格式输出时间，默认 `YYYY-MM-DD HH:mm:ss` |
+| isValidDate | (value) => boolean | 判断是否为有效日期值 |
+
+```ts
+import { formatDate, isValidDate } from '@/utils/dayjs'
+
+const text = formatDate(new Date(), 'YYYY-MM-DD')
+const valid = isValidDate('2026-12-03')
+```
+
+## lodash：lodash.ts
+
+`src/utils/lodash.ts` 统一引入 lodash-es 并按需导出：
+
+| 方法 | 说明 |
+| --- | --- |
+| debounce | 防抖 |
+| throttle | 节流 |
+| cloneDeep | 深拷贝 |
+
+```ts
+import { debounce } from '@/utils/lodash'
+
+const handleInput = debounce((value: string) => {
+  // 发起查询
+}, 300)
+```
+
+业务代码不要直接依赖 lodash-es，后续替换实现时只需要改这一个文件。
+
+## 树工具：tree.ts
+
+`src/utils/tree.ts` 提供树与扁平列表互转、深度优先遍历：
 
 | 方法 | 签名 | 说明 |
 | --- | --- | --- |
@@ -25,7 +64,7 @@ interface TreeFieldOptions {
 示例：
 
 ```ts
-import { dfsTree, listToTree, treeToList } from '@/utils'
+import { dfsTree, listToTree, treeToList } from '@/utils/tree'
 
 const tree = listToTree(list)
 const flat = treeToList(tree)
@@ -34,6 +73,9 @@ const flat = treeToList(tree)
 const names = dfsTree(tree, (node, { depth }) => `${'-'.repeat(depth)}${node.name}`)
 ```
 
-- 复制时需同步安装 `dayjs` 与 `lodash-es`，或把实现替换为目标项目已有的工具库。
+## 复制到其他项目
+
+- 按需复制具体文件即可，不依赖 `src/utils/index.ts`；引用方把 `@/utils/xxx` 调整为实际路径。
+- 复制 `dayjs.ts` 需安装 `dayjs`，复制 `lodash.ts` 需安装 `lodash-es`；不需要的函数可以删掉。
 - 工具方法不依赖 Vue、UI 库与项目状态，可以整文件直接复制。
-- 日期插件（如 `relativeTime`）如需启用，在复制后的文件内统一 `dayjs.extend`。
+- 日期插件（如 `relativeTime`）如需启用，在复制后的 `dayjs.ts` 内统一 `dayjs.extend`。

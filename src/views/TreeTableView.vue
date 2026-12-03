@@ -8,8 +8,8 @@ import type {
   QueryTableResult,
 } from '../components/QueryTable/types'
 import type { SearchFormValues } from '../components/SearchForm/types'
-import { dfsTree, listToTree, treeToList } from '../utils'
-import type { TreeNode } from '../utils'
+import { dfsTree, listToTree, treeToList } from '../utils/tree'
+import type { TreeNode } from '../utils/tree'
 import {
   demoDepartments,
   treeSearchFields,

@@ -258,7 +258,7 @@ Ant Design Vue 版本只需要把导入路径换成 `QueryTable.ant.vue`，其�
 ```vue
 <script setup lang="ts">
 import QueryTable from '@/components/QueryTable/QueryTable.element.vue'
-import { listToTree } from '@/utils'
+import { listToTree } from '@/utils/tree'
 
 const tree = listToTree(list)
 

@@ -14,7 +14,7 @@
 - 配置式表单：`Form` 用字段配置生成输入、文本域、数字、开关、下拉、单选、多选、日期时间、级联、树选择、滑块、评分等常用控件，支持内置校验、原生规则透传、字段级显隐/禁用/赋值联动、依赖字段的异步选项与字段插槽；按钮不内置，通过 ref 暴露 `validate`、`reset`、`clearValidate`。
 - 查询表格：`QueryTable` 封装搜索区、工具栏、表格与分页，内部维护查询、分页、排序、列筛选与行选择状态，父组件只提供 `query` 方法与最终参数回调，并通过 ref 暴露 `refresh`、`reset`、`getParams`、`clearSelection`。单元格使用 `cell-列key` 插槽自定义，列配置 `filterField` 可把表头筛选与搜索区同名字段双向联动；开启 `fitHeight` 后表体按真实可用高度内部滚动。
 - 树形表格：`QueryTable` 支持 `tree` 模式，直接渲染 `listToTree` 生成的树数据；`src/utils/tree.ts` 提供 `listToTree`、`treeToList` 与 `dfsTree`。
-- 工具方法：防抖、节流、深拷贝、日期格式化等统一收口到 `src/utils`。
+- 工具方法：防抖、节流、深拷贝、日期格式化与树工具按职责拆分在 `src/utils` 的独立文件中，业务侧直接从具体文件引入。
 - 完整生态：Vue Router 路由、Pinia 状态管理、VueUse 组合式工具开箱即用。
 - 文档规范：`AGENTS.md` 约束开发行为，`docs/` 记录依赖与组件移植方式。
 
@@ -114,9 +114,10 @@ vue-common/
 │   ├── stores/                # Pinia store
 │   │   ├── counter.ts
 │   │   └── index.ts
-│   ├── utils/                 # 通用工具方法
-│   │   ├── tree.ts            # listToTree / treeToList / dfsTree
-│   │   └── index.ts           # 统一导出
+│   ├── utils/                 # 通用工具方法，按文件引入
+│   │   ├── dayjs.ts           # dayjs 语言包、日期格式化与有效性判断
+│   │   ├── lodash.ts          # debounce / throttle / cloneDeep
+│   │   └── tree.ts            # listToTree / treeToList / dfsTree
 │   ├── views/                 # 页面组件
 │   │   ├── demo/
 │   │   │   ├── queryTableConfig.ts # 表格演示的字段、列与模拟查询
