@@ -173,6 +173,19 @@ export function openModal<T = unknown>(options: ModalOptions<T>): ModalHandle<T>
         options.showCancel === false
           ? null
           : h(Button, { onClick: actions.cancel }, () => options.cancelText ?? '取消'),
+        ...(options.extraFooterButtons ?? []).map((button) =>
+          h(
+            Button,
+            {
+              key: button.text,
+              type: button.type === 'danger' ? undefined : button.type,
+              danger: button.type === 'danger',
+              disabled: button.disabled,
+              onClick: () => button.onClick?.(actions),
+            },
+            () => button.text,
+          ),
+        ),
         h(
           Button,
           { type: 'primary', loading: confirming.value, onClick: handleConfirm },

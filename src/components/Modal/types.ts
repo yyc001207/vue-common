@@ -45,6 +45,22 @@ export interface ModalActions {
   confirmLoading: boolean
 }
 
+/** 默认底部中的额外按钮配置，渲染在取消与确认按钮之间 */
+export interface ModalFooterButton {
+  /** 按钮文案，同时作为列表渲染的 key，需保持唯一 */
+  text: string
+  /** 按钮类型：default 普通、primary 主按钮、danger 危险操作 @default 'default' */
+  type?: 'default' | 'primary' | 'danger'
+  /** 是否禁用 @default false */
+  disabled?: boolean
+  /**
+   * 点击回调。
+   *
+   * @param actions 弹框操作集合，可复用确认、取消与加载状态
+   */
+  onClick?: (actions: ModalActions) => void
+}
+
 /**
  * 弹框实例方法。
  * openModal 返回的 Promise 上也挂载了同名方法，可以直接 handle.close()。
@@ -109,6 +125,8 @@ export interface ModalOptions<T = unknown> {
   cancelText?: string
   /** 是否显示取消按钮 @default true */
   showCancel?: boolean
+  /** 额外底部按钮，渲染在取消与确认按钮之间，无需重写整个 footer */
+  extraFooterButtons?: ModalFooterButton[]
   /** 自定义类名，作用于弹框外层容器 */
   className?: string
   /**

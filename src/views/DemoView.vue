@@ -18,6 +18,7 @@ interface UserFormData {
 
 interface UserFormExpose {
   validate: () => Promise<UserFormData>
+  reset: () => void
 }
 
 const counter = useCounterStore()
@@ -89,6 +90,14 @@ async function handleFormModal(ui: DemoUi) {
       contentRef: userFormRef,
       contentProps: { defaultName: ui === 'ant' ? '李四' : '张三' },
       confirmText: '提交',
+      extraFooterButtons: [
+        {
+          text: '重置',
+          onClick: () => {
+            userFormRef.value?.reset()
+          },
+        },
+      ],
       onConfirm: async () => {
         if (!userFormRef.value) {
           throw new Error('表单尚未初始化')
@@ -162,7 +171,7 @@ function handleDebouncedClick() {
 
     <section class="card">
       <h2 class="card__title">Modal · 嵌入表单</h2>
-      <p class="card__desc">contentComponent 传入 Vue 组件，contentRef 获取 validate 方法，校验通过后模拟 800ms 提交接口，成功才关闭弹框。</p>
+      <p class="card__desc">contentComponent 传入 Vue 组件，contentRef 获取 validate 与 reset 方法；底部通过 extraFooterButtons 在取消与提交之间追加重置按钮，校验通过后模拟 800ms 提交接口，成功才关闭弹框。</p>
       <div class="row">
         <button type="button" class="link-button link-button--primary" @click="handleFormModal('element')">
           Element Plus 表单弹框

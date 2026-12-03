@@ -49,8 +49,15 @@ async function validate(): Promise<{ name: string; department: string }> {
   }
 }
 
-/** 暴露给弹框 contentRef 使用，供 onConfirm 触发校验 */
-defineExpose({ validate })
+/** 重置表单为弹框打开时的初始值，供弹框底部的重置按钮调用 */
+function reset() {
+  form.name = props.defaultName
+  form.department = ''
+  errorMessage.value = ''
+}
+
+/** 暴露给弹框 contentRef 使用，供 onConfirm 校验、底部重置按钮调用 */
+defineExpose({ validate, reset })
 </script>
 
 <template>

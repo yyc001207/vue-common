@@ -61,8 +61,13 @@ pnpm preview
 ```text
 vue-common/
 ├── docs/
-│   ├── components.md          # 组件用法与移植说明
-│   └── dependencies.md        # 外部工具库说明
+│   ├── components/            # 组件文档，一个组件一个文件
+│   │   ├── README.md          # 组件文档索引与通用复制步骤
+│   │   ├── modal.md
+│   │   ├── search-form.md
+│   │   └── query-table.md     # 列表与树形写在同一份文档
+│   ├── dependencies.md        # 外部工具库说明
+│   └── utils.md               # 工具方法移植
 ├── public/                    # 原样拷贝的静态资源
 │   └── favicon.svg
 ├── src/
@@ -122,7 +127,7 @@ vue-common/
 3. 目标项目安装并注册对应 UI 库，引入对应样式。
 4. 放入目标项目组件目录，调整 `import` 路径即可调用。
 
-组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [docs/components.md](./docs/components.md)。
+组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[SearchForm](./docs/components/search-form.md) 与 [QueryTable](./docs/components/query-table.md)。
 
 ## 开发约定
 

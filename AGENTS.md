@@ -53,7 +53,7 @@
   - `src/components/**/*.element.*`、`src/components/**/*.ant.*`；
   - `src/main.ts`（仅用于演示工程同时注册两个 UI 库）。
 - 页面、store、router、utils、composables 禁止导入 `element-plus`、`ant-design-vue`。
-- 新增组件必须补齐两份实现，在 `src/views/DemoView.vue` 或对应专题展示页（如 `SearchFormView.vue`）同一页面分别演示，并在 `docs/components.md` 记录参数、返回值与复制步骤。
+- 新增组件必须补齐两份实现，在 `src/views/DemoView.vue` 或对应专题展示页（如 `SearchFormView.vue`）同一页面分别演示，并在 `docs/components/` 下新增或更新对应组件文档，记录参数、返回值与复制步骤。
 - 演示页必须同时展示两套实现，不做运行时切换；禁止通过修改组件源码切换实现。
 - 新增第三套 UI 库支持时，为已有组件补齐 `*.xxx.ts` / `*.xxx.vue` 实现即可，不引入统一适配层。
 
@@ -99,6 +99,6 @@
 
 - 修改脚本命令、目录结构、依赖、组件对外 API 时，同步更新 README.md 与 docs/ 中对应文档。
 - 新增或升级依赖必须同步更新 `docs/dependencies.md` 的用途、引入位置与限制说明。
-- 新增或修改组件必须同步更新 `docs/components.md` 的参数、返回值与复制步骤。
+- 新增或修改组件必须同步更新 `docs/components/<组件>.md` 的参数、返回值与复制步骤；表格类组件的列表与树形模式写在同一个文档中。
 - 禁止提交任何密钥、令牌、账号密码；本地配置使用 `*.local` 文件且不纳入版本管理。
 - 对外暴露的组件与工具需要写清参数、返回值、使用示例，避免只有实现没有说明。
