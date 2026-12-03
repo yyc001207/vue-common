@@ -1,27 +1,8 @@
 <script setup lang="ts">
-import {
-  Button,
-  CheckboxGroup,
-  Col,
-  DatePicker,
-  Form,
-  Input,
-  InputNumber,
-  Radio,
-  RadioGroup,
-  RangePicker,
-  Row,
-  Select,
-  Textarea,
-} from 'ant-design-vue'
-import { computed, ref, watch } from 'vue'
-import type {
-  SearchField,
-  SearchFieldOption,
-  SearchFormProps,
-  SearchFormValue,
-  SearchFormValues,
-} from './types'
+import { Button } from 'ant-design-vue'
+import { ref, watch } from 'vue'
+import FormAnt from '../Form/Form.ant.vue'
+import type { SearchFormProps, SearchFormValues } from './types'
 
 defineOptions({ name: 'SearchFormAnt' })
 
@@ -40,20 +21,8 @@ const emit = defineEmits<{
   reset: []
 }>()
 
+const formRef = ref<InstanceType<typeof FormAnt> | null>(null)
 const values = ref<SearchFormValues>({ ...props.modelValue })
-
-/** 将 columns 限制在 1-4，保证 24 栅格可以整除 */
-const normalizedColumns = computed(() => Math.min(4, Math.max(1, Math.floor(props.columns))))
-
-/** 每个字段占据的栅格数 */
-const colSpan = computed(() => 24 / normalizedColumns.value)
-
-/** 标签宽度：auto 时按最长标签估算，保证单行展示 */
-const resolvedLabelWidth = computed(() => {
-  if (props.labelWidth !== 'auto') return props.labelWidth
-  const maxLength = props.fields.reduce((max, field) => Math.max(max, field.label.length), 0)
-  return `${Math.max(72, maxLength * 14 + 24)}px`
-})
 
 watch(
   () => props.modelValue,
@@ -63,89 +32,14 @@ watch(
   { deep: true },
 )
 
-const asyncOptions = ref<Record<string, SearchFieldOption[]>>({})
-const optionsLoading = ref<Record<string, boolean>>({})
-const loadedFields = new Set<string>()
-
 /**
- * 加载字段的异步选项，同一个字段只请求一次。
+ * 同步派生表单的值并触发 v-model。
  *
- * @param field 字段配置
+ * @param next 最新表单值
  */
-async function loadFieldOptions(field: SearchField) {
-  if (!field.loadOptions || loadedFields.has(field.name) || optionsLoading.value[field.name]) return
-  loadedFields.add(field.name)
-  optionsLoading.value = { ...optionsLoading.value, [field.name]: true }
-  try {
-    const options = await field.loadOptions()
-    asyncOptions.value = { ...asyncOptions.value, [field.name]: options }
-  } catch (error) {
-    loadedFields.delete(field.name)
-    field.onOptionsError?.(error)
-  } finally {
-    optionsLoading.value = { ...optionsLoading.value, [field.name]: false }
-  }
-}
-
-watch(
-  () => props.fields,
-  (fields) => {
-    fields.forEach((field) => {
-      void loadFieldOptions(field)
-    })
-  },
-  { immediate: true },
-)
-
-/**
- * 获取字段最终展示的选项。
- * 配置了 loadOptions 时优先使用异步结果，请求完成前回退到静态 options。
- *
- * @param field 字段配置
- * @returns 选项列表
- */
-function fieldOptions(field: SearchField): SearchFieldOption[] {
-  if (field.loadOptions) return asyncOptions.value[field.name] ?? field.options ?? []
-  return field.options ?? []
-}
-
-/**
- * 归一化控件回传值，过滤不支持的类型。
- *
- * @param value 控件回传值
- * @returns 字符串、数字或字符串数组
- */
-function normalizeValue(value: unknown): SearchFormValue {
-  if (typeof value === 'string' || typeof value === 'number') return value
-  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string')
-  return ''
-}
-
-/**
- * 生成字段占位提示。
- *
- * @param field 字段配置
- * @returns 自定义占位提示，未设置时按字段类型生成
- */
-function placeholder(field: SearchField): string {
-  if (field.placeholder) return field.placeholder
-  return field.type === 'input' || field.type === 'textarea' || field.type === 'number'
-    ? `请输入${field.label}`
-    : `请选择${field.label}`
-}
-
-/**
- * 更新单个字段的值，并同步到 v-model。
- *
- * @param name 字段名
- * @param value 控件回传的值
- */
-function updateValue(name: string, value: unknown) {
-  values.value = {
-    ...values.value,
-    [name]: normalizeValue(value),
-  }
-  emit('update:modelValue', { ...values.value })
+function handleUpdate(next: SearchFormValues) {
+  values.value = next
+  emit('update:modelValue', { ...next })
 }
 
 /** 触发搜索事件，向外传递当前表单快照 */
@@ -155,132 +49,36 @@ function handleSearch() {
 
 /** 清空所有字段并触发重置事件 */
 function handleReset() {
-  const next: SearchFormValues = {}
-  props.fields.forEach((field) => {
-    next[field.name] = undefined
-  })
-  values.value = next
-  emit('update:modelValue', { ...next })
+  if (formRef.value) {
+    formRef.value.reset({})
+  } else {
+    values.value = {}
+    emit('update:modelValue', {})
+  }
   emit('reset')
-}
-
-/** 获取字符串值，供输入框、选择器、单选等控件使用 */
-function stringValue(field: SearchField): string | undefined {
-  const value = values.value[field.name]
-  return typeof value === 'string' ? value : undefined
-}
-
-/** 获取数字值，供数字输入框使用 */
-function numberValue(field: SearchField): number | undefined {
-  const value = values.value[field.name]
-  return typeof value === 'number' ? value : undefined
-}
-
-/** 获取数组值，供多选与日期范围使用 */
-function arrayValue(field: SearchField): string[] {
-  const value = values.value[field.name]
-  return Array.isArray(value) ? value : []
-}
-
-/** 获取日期范围值，保证是二元组 */
-function rangeValue(field: SearchField): [string, string] | undefined {
-  const value = values.value[field.name]
-  return Array.isArray(value) && value.length === 2 ? [value[0], value[1]] : undefined
 }
 </script>
 
 <template>
-  <Form
-    class="search-form"
-    :model="values"
-    :label-col="{ style: { width: resolvedLabelWidth } }"
-    :wrapper-col="{ style: { flex: 1 } }"
-    @submit.prevent="handleSearch"
-  >
-    <Row :gutter="[16, 12]">
-      <Col
-        v-for="field in fields"
-        :key="field.name"
-        :xs="24"
-        :sm="colSpan"
-        :md="colSpan"
-      >
-        <Form.Item :label="field.label">
-          <Input
-            v-if="field.type === 'input'"
-            :value="stringValue(field)"
-            :placeholder="placeholder(field)"
-            allow-clear
-            style="width: 100%"
-            @update:value="updateValue(field.name, $event)"
-          />
-          <Textarea
-            v-else-if="field.type === 'textarea'"
-            :value="stringValue(field)"
-            :rows="2"
-            :placeholder="placeholder(field)"
-            style="width: 100%"
-            @update:value="updateValue(field.name, $event)"
-          />
-          <InputNumber
-            v-else-if="field.type === 'number'"
-            :value="numberValue(field)"
-            :placeholder="placeholder(field)"
-            style="width: 100%"
-            @update:value="updateValue(field.name, $event)"
-          />
-          <Select
-            v-else-if="field.type === 'select'"
-            :value="stringValue(field)"
-            :options="fieldOptions(field)"
-            :placeholder="placeholder(field)"
-            :loading="optionsLoading[field.name]"
-            allow-clear
-            style="width: 100%"
-            @update:value="updateValue(field.name, $event)"
-          />
-          <RadioGroup
-            v-else-if="field.type === 'radio'"
-            :value="stringValue(field)"
-            @update:value="updateValue(field.name, $event)"
-          >
-            <Radio v-for="option in fieldOptions(field)" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </Radio>
-          </RadioGroup>
-          <CheckboxGroup
-            v-else-if="field.type === 'checkbox'"
-            :value="arrayValue(field)"
-            :options="fieldOptions(field)"
-            @update:value="updateValue(field.name, $event)"
-          />
-          <DatePicker
-            v-else-if="field.type === 'date'"
-            :value="stringValue(field)"
-            :placeholder="placeholder(field)"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            @update:value="updateValue(field.name, $event)"
-          />
-          <RangePicker
-            v-else
-            :value="rangeValue(field)"
-            value-format="YYYY-MM-DD"
-            separator="至"
-            style="width: 100%"
-            @update:value="updateValue(field.name, $event)"
-          />
-        </Form.Item>
-      </Col>
-
-      <Col :span="24">
+  <div class="search-form">
+    <FormAnt
+      ref="formRef"
+      :model-value="values"
+      :fields="fields"
+      :column-count="columns"
+      :row-gap="rowGap"
+      :label-width="labelWidth"
+      @update:model-value="handleUpdate"
+      @submit="handleSearch"
+    >
+      <template #footer>
         <div class="search-form__actions">
           <Button v-if="showReset" @click="handleReset">{{ resetText }}</Button>
           <Button type="primary" html-type="submit">{{ searchText }}</Button>
         </div>
-      </Col>
-    </Row>
-  </Form>
+      </template>
+    </FormAnt>
+  </div>
 </template>
 
 <style scoped>
@@ -288,17 +86,10 @@ function rangeValue(field: SearchField): [string, string] | undefined {
   width: 100%;
 }
 
-.search-form :deep(.ant-form-item) {
-  margin-bottom: 0;
-}
-
-.search-form :deep(.ant-form-item-label > label) {
-  white-space: nowrap;
-}
-
 .search-form__actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  margin-top: 12px;
 }
 </style>

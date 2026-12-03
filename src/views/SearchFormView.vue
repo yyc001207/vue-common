@@ -87,17 +87,19 @@ function handleAntReset() {
 </script>
 
 <template>
-  <div class="page">
-    <header class="page-head">
+  <div class="page demo-page">
+    <header class="demo-head">
       <h1>搜索表单</h1>
       <p class="muted">
-        同一份字段配置分别用 Element Plus 与 Ant Design Vue 实现，覆盖输入、数字、文本域、下拉、单选、多选、日期与日期范围；客户所属行业为异步选项（600ms），请求由页面统一发起，两个表单共用一次结果。
+        搜索表单基于 Form 派生，只补充搜索/重置按钮与事件；同一份字段配置并排展示两套实现，覆盖输入、数字、文本域、下拉、单选、多选、日期与日期范围，客户所属行业为异步选项（600ms），请求由页面统一发起，两个表单共用一次结果。
       </p>
     </header>
 
-    <section class="card">
-      <h2 class="card__title">每行列数</h2>
-      <p class="card__desc">通过 columns 属性控制每行字段数量，下方两个表单实例共用同一个值。</p>
+    <section class="card demo-toolbar">
+      <div class="demo-toolbar__info">
+        <h2 class="card__title">每行列数</h2>
+        <p class="muted">columns 控制每行字段数量，两个表单实例共用同一个值。</p>
+      </div>
       <div class="row">
         <button
           v-for="option in columnOptions"
@@ -112,35 +114,112 @@ function handleAntReset() {
       </div>
     </section>
 
-    <section class="card">
-      <h2 class="card__title">Element Plus 实现</h2>
-      <SearchFormElement
-        v-model="elementValues"
-        :fields="fields"
-        :columns="columns"
-        @search="handleElementSearch"
-        @reset="handleElementReset"
-      />
-      <pre class="code">{{ elementResult }}</pre>
-    </section>
+    <section class="demo-grid">
+      <article class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Element Plus</h2>
+        </header>
+        <SearchFormElement
+          v-model="elementValues"
+          :fields="fields"
+          :columns="columns"
+          @search="handleElementSearch"
+          @reset="handleElementReset"
+        />
+        <pre class="code">{{ elementResult }}</pre>
+      </article>
 
-    <section class="card">
-      <h2 class="card__title">Ant Design Vue 实现</h2>
-      <SearchFormAnt
-        v-model="antValues"
-        :fields="fields"
-        :columns="columns"
-        @search="handleAntSearch"
-        @reset="handleAntReset"
-      />
-      <pre class="code">{{ antResult }}</pre>
-    </section>
-
-    <section class="card">
-      <h2 class="card__title">布局说明</h2>
-      <p class="card__desc">
-        字段基于组件库 Form 与 Row/Col 栅格排列，columns 控制每行字段数（1-4）；标签宽度默认按最长文案自适应并保持单行，操作按钮独占一行并靠右，窄屏时自动切换为单列。
-      </p>
+      <article class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Ant Design Vue</h2>
+        </header>
+        <SearchFormAnt
+          v-model="antValues"
+          :fields="fields"
+          :columns="columns"
+          @search="handleAntSearch"
+          @reset="handleAntReset"
+        />
+        <pre class="code">{{ antResult }}</pre>
+      </article>
     </section>
   </div>
 </template>
+
+<style scoped>
+.demo-page {
+  gap: 16px;
+}
+
+.demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.demo-head h1 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.demo-head .muted {
+  font-size: 13px;
+}
+
+.demo-toolbar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.demo-toolbar__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.demo-toolbar .card__title {
+  font-size: 15px;
+}
+
+.demo-toolbar .muted {
+  font-size: 12px;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.demo-card {
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+}
+
+.demo-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-card__head .card__title {
+  font-size: 16px;
+}
+
+@media (max-width: 900px) {
+  .demo-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .demo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

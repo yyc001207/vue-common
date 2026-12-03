@@ -5,7 +5,8 @@
 | 组件 | 文档 | 说明 |
 | --- | --- | --- |
 | Modal | [modal.md](./modal.md) | 函数式弹框，Promise 关闭、异步 loading、表单与自定义底部 |
-| SearchForm | [search-form.md](./search-form.md) | 基于组件库 Form 与栅格布局的搜索表单，支持异步选项 |
+| SearchForm | [search-form.md](./search-form.md) | 基于 Form 派生的搜索表单，补充搜索/重置按钮与事件 |
+| Form | [form.md](./form.md) | 配置式可编辑表单，内置常用规则与字段联动，按钮由调用方提供 |
 | QueryTable | [query-table.md](./query-table.md) | 搜索区 + 工具栏 + 表格 + 分页，列表与树形共用一份文档 |
 
 工具方法与依赖说明分别见 [工具方法移植](../utils.md) 与 [依赖说明](../dependencies.md)。
@@ -24,24 +25,25 @@ SearchForm/
 - 文件后缀 `.element.ts`、`.ant.ts` 分别表示对应 UI 库的实现；模板组件对应 `.element.vue`、`.ant.vue`。
 - 两份实现的函数名、参数、返回值、取消与异常行为必须一致。
 - 不提供统一入口组件或函数，不按环境变量在组件内部切换实现。
+- 派生组件允许组合同目录 UI 库对应的基础组件，例如 SearchForm 组合 Form；其余依赖限制不变。
 - 实现文件不引入 UI 库样式，样式由使用方项目统一引入。
 
 ## 复制到其他项目
 
 以 `SearchForm` 为例：
 
-1. 从 `src/components/SearchForm` 复制 `types.ts` 与目标 UI 库对应的一个实现文件，例如 `SearchForm.element.vue`。
+1. 先复制 `src/components/Form` 下的 `types.ts` 与目标 UI 库实现，再复制 `src/components/SearchForm` 下的 `types.ts` 与对应实现文件，两个目录保持相邻。
 2. 目标项目安装并注册对应 UI 库，引入对应样式；已安装则跳过。
 3. 将文件放入目标项目的组件目录，按目标项目的路径规范调整 `import`。
 4. 不需要复制 `src/main.ts`、`src/stores`、`src/router`，组件实现不依赖它们。
 5. 按目标项目的格式化与命名规范微调后即可直接调用。
 
-如果目标项目只需要 JS，可把 `types.ts` 中的类型合并到实现文件顶部后删除类型导入。`QueryTable` 额外依赖 `SearchForm`，复制步骤见 [query-table.md](./query-table.md#复制到其他项目)。
+如果目标项目只需要 JS，可把 `types.ts` 中的类型合并到实现文件顶部后删除类型导入。`QueryTable` 额外依赖 `SearchForm`，`SearchForm` 又依赖 `Form`，复制步骤见 [query-table.md](./query-table.md#复制到其他项目)。
 
 ## 新增组件检查清单
 
 1. 使用 PascalCase 目录，类型统一放在 `types.ts`。
 2. 同时提供 `.element.ts` 与 `.ant.ts`（或同名 `.vue`）两份实现，函数签名与返回值一致。
-3. 实现文件只依赖对应 UI 库、同目录类型文件与原生 API，不引用项目内其他模块。
+3. 实现文件只依赖对应 UI 库、同目录类型文件与原生 API；派生组件可组合对应 UI 库的基础组件（如 SearchForm 组合 Form），其余项目内模块不得引用。
 4. 在 `src/views/DemoView.vue` 或对应专题展示页补充示例，同一页面分别验证两套实现。
 5. 在本目录新增 `<组件>.md`，按用途、参数、事件、返回值与复制步骤组织；表格类组件的列表与树形写在同一份文档中。

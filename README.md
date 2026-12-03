@@ -7,7 +7,8 @@
 - 双库独立实现：每个组件或方法提供 `.element.*` 与 `.ant.*` 两份实现，不做统一入口封装。
 - 复制即用：实现文件只依赖对应 UI 库与同目录类型文件，不依赖全局注入、路径别名或项目状态。
 - 调用式组件示例：`Modal` 基于 `ElDialog` / Ant Design Vue `Modal` 实现函数式弹框，支持 Promise 异步关闭、表单校验、异步删除加载与手动关闭。
-- 搜索表单：`SearchForm` 基于组件库 Form 与 Row/Col 栅格布局，支持多种字段与异步选项，通过 `columns` 控制每行字段数（1-4）。
+- 搜索表单：`SearchForm` 基于 `Form` 派生，只补充搜索/重置按钮与 `search` / `reset` 事件，字段配置、异步选项与布局直接复用 `Form`。
+- 配置式表单：`Form` 用字段配置生成输入、文本域、数字、开关、下拉、单选、多选、日期时间、级联、树选择、滑块、评分等常用控件，支持内置校验、原生规则透传、字段级显隐/禁用/赋值联动、依赖字段的异步选项与字段插槽；按钮不内置，通过 ref 暴露 `validate`、`reset`、`clearValidate`。
 - 查询表格：`QueryTable` 封装搜索区、工具栏、表格与分页，内部维护查询、分页、排序、列筛选与行选择状态，父组件只提供 `query` 方法与最终参数回调，并通过 ref 暴露 `refresh`、`reset`、`getParams`、`clearSelection`。单元格使用 `cell-列key` 插槽自定义，列配置 `filterField` 可把表头筛选与搜索区同名字段双向联动；开启 `fitHeight` 后表体按真实可用高度内部滚动。
 - 树形表格：`QueryTable` 支持 `tree` 模式，直接渲染 `listToTree` 生成的树数据；`src/utils/tree.ts` 提供 `listToTree`、`treeToList` 与 `dfsTree`。
 - 工具方法：防抖、节流、深拷贝、日期格式化等统一收口到 `src/utils`。
@@ -54,7 +55,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal、SearchForm、QueryTable 与 QueryTable 树形模式的两套实现，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView`、`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 分别并排演示 Modal、SearchForm、Form、QueryTable 与 QueryTable 树形模式的两套实现，不需要环境变量切换。
 
 ## 目录结构
 
@@ -65,6 +66,7 @@ vue-common/
 │   │   ├── README.md          # 组件文档索引与通用复制步骤
 │   │   ├── modal.md
 │   │   ├── search-form.md
+│   │   ├── form.md
 │   │   └── query-table.md     # 列表与树形写在同一份文档
 │   ├── dependencies.md        # 外部工具库说明
 │   └── utils.md               # 工具方法移植
@@ -76,10 +78,14 @@ vue-common/
 │   │   │   ├── types.ts
 │   │   │   ├── Modal.element.ts
 │   │   │   └── Modal.ant.ts
-│   │   ├── SearchForm/        # 组件库 Form + Row/Col 搜索表单
+│   │   ├── SearchForm/        # 基于 Form 派生的搜索表单
 │   │   │   ├── types.ts
 │   │   │   ├── SearchForm.element.vue
 │   │   │   └── SearchForm.ant.vue
+│   │   ├── Form/              # 配置式可编辑表单
+│   │   │   ├── types.ts
+│   │   │   ├── Form.element.vue
+│   │   │   └── Form.ant.vue
 │   │   ├── QueryTable/        # 搜索 + 工具栏 + 表格 + 分页 + 树形模式
 │   │   │   ├── types.ts
 │   │   │   ├── QueryTable.element.vue
@@ -98,10 +104,12 @@ vue-common/
 │   │   │   ├── queryTableConfig.ts # 表格演示的字段、列与模拟查询
 │   │   │   ├── treeTableConfig.ts  # 树形表格演示数据与列配置
 │   │   │   ├── searchFormConfig.ts # 搜索表单演示配置
+│   │   │   ├── formConfig.ts       # 配置式表单演示配置
 │   │   │   └── UserForm.vue        # 弹框内嵌表单示例
 │   │   ├── HomeView.vue
 │   │   ├── DemoView.vue
 │   │   ├── SearchFormView.vue      # 搜索表单专题展示页
+│   │   ├── FormView.vue            # 配置式表单专题展示页
 │   │   ├── QueryTableView.vue      # 查询表格专题展示页
 │   │   └── TreeTableView.vue       # 树形表格专题展示页
 │   ├── App.vue                # 根组件与全局布局
@@ -122,17 +130,18 @@ vue-common/
 
 以 `Modal` 或 `SearchForm` 为例：
 
-1. 复制 `src/components/Modal/types.ts` 与目标 UI 库对应的一个实现文件，或复制 `SearchForm` 目录下对应实现与类型。
-2. 复制 `QueryTable` 时需同时复制 `SearchForm` 目录，两者保持相邻位置，因为表格的搜索区直接复用搜索表单。
-3. 目标项目安装并注册对应 UI 库，引入对应样式。
-4. 放入目标项目组件目录，调整 `import` 路径即可调用。
+1. 复制 `src/components/Modal/types.ts` 与目标 UI 库对应的一个实现文件，即可得到 Modal。
+2. 复制 `SearchForm` 时，先复制 `src/components/Form` 下的类型与目标 UI 库实现，再复制 `src/components/SearchForm` 下的类型与对应实现，两个目录保持相邻。
+3. 复制 `QueryTable` 时需同时复制 `QueryTable`、`SearchForm` 与 `Form` 三个目录，搜索区与字段渲染分别复用后两者。
+4. 目标项目安装并注册对应 UI 库，引入对应样式。
+5. 放入目标项目组件目录，调整 `import` 路径即可调用。
 
-组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[SearchForm](./docs/components/search-form.md) 与 [QueryTable](./docs/components/query-table.md)。
+组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[SearchForm](./docs/components/search-form.md)、[Form](./docs/components/form.md) 与 [QueryTable](./docs/components/query-table.md)。
 
 ## 开发约定
 
 - 新增组件必须在同一目录提供 `.element.ts` 与 `.ant.ts` 两份独立实现，函数签名、返回值与行为保持一致。
-- 禁止为两份实现再包一层统一入口，也禁止在实现文件内引用项目内的 store、环境变量、路径别名或其他组件。
+- 禁止为两份实现再包一层统一入口；实现文件不得引用 store、环境变量、路径别名或其他组件，派生组件（如 SearchForm 组合 Form）除外。
 - UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*` 与 `src/main.ts` 中直接导入。
 - 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入。
 - 通用方法放在 `src/utils`，跨组件状态放在 `src/stores`，可复用组合式函数放在 `src/composables`。

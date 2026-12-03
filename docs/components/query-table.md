@@ -4,7 +4,7 @@
 
 列表与树形共用同一套参数、事件、插槽与暴露方法，仅通过 `tree` 切换数据形态，因此写在同一个文档中。
 
-搜索区直接复用 `SearchForm`，因此复制 `QueryTable` 时需要同时复制 `SearchForm` 目录。
+搜索区直接复用 `SearchForm`，而 `SearchForm` 由 `Form` 派生，因此复制 `QueryTable` 时需要同时复制 `SearchForm` 与 `Form` 目录。
 
 - Element Plus 实现：[QueryTable.element.vue](../../src/components/QueryTable/QueryTable.element.vue)
 - Ant Design Vue 实现：[QueryTable.ant.vue](../../src/components/QueryTable/QueryTable.ant.vue)
@@ -299,9 +299,10 @@ Ant Design Vue 版本只需要替换导入路径；异步数据加载完成后�
 
 ## 复制到其他项目
 
-`QueryTable` 复用 `SearchForm`，复制时需要同时复制两个目录：
+`QueryTable` 复用 `SearchForm`，`SearchForm` 又基于 `Form` 派生，复制时需要同时复制三个目录：
 
 1. 复制 `src/components/QueryTable` 下的 `types.ts` 与目标 UI 库对应的实现文件。
-2. 复制 `src/components/SearchForm` 下的 `types.ts` 与同 UI 库对应的实现文件，保持两个目录的相对位置不变。
-3. 目标项目安装并注册对应 UI 库并引入样式。
+2. 复制 `src/components/Form` 下的 `types.ts` 与同 UI 库对应的实现文件。
+3. 复制 `src/components/SearchForm` 下的 `types.ts` 与同 UI 库对应的实现文件，保持三个目录的相对位置不变。
+4. 目标项目安装并注册对应 UI 库并引入样式。
 4. 按目标项目路径调整 `import`，组件不依赖本工程的 store、路由或路径别名。
