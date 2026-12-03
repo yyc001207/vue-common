@@ -73,9 +73,9 @@ const normalizedColumns = computed(() => Math.min(4, Math.max(1, Math.floor(prop
 /** 每个字段默认占据的栅格数 */
 const colSpan = computed(() => 24 / normalizedColumns.value)
 
-/** 行间距样式，通过 CSS 变量统一两套实现的字段上下间距 */
-const rowGapStyle = computed(() => ({
-  '--config-form-row-gap': `${Math.max(0, props.rowGap)}px`,
+/** 行间距样式，通过无单位 CSS 变量交给样式表换算，避免行内出现 px */
+const formStyle = computed(() => ({
+  '--config-form-row-gap': Math.max(0, props.rowGap),
 }))
 
 /** 需要展示的字段，visible 返回 false 的字段不渲染也不参与校验 */
@@ -361,27 +361,36 @@ function normalizeValue(type: FormFieldType, value: unknown): FormValue {
 }
 
 /**
+ * 写入字段值并同步 v-model，供内置控件与字段插槽共用。
+ *
+ * @param field 字段配置
+ * @param value 归一化后的表单值
+ */
+function applyFieldValue(field: FormField, value: FormValue) {
+  values[field.name] = value
+  const patch = field.onChange?.(value, { ...values })
+  if (patch) mergeValues(patch)
+  emit('update:modelValue', { ...values })
+}
+
+/**
  * 更新单个字段的值，并同步到 v-model。
  *
  * @param field 字段配置
  * @param value 控件回传的值
  */
 function setFieldValue(field: FormField, value: unknown) {
-  const nextValue = normalizeValue(field.type, value)
-  values[field.name] = nextValue
-  const patch = field.onChange?.(nextValue, { ...values })
-  if (patch) mergeValues(patch)
-  emit('update:modelValue', { ...values })
+  applyFieldValue(field, normalizeValue(field.type, value))
 }
 
 /**
- * 生成字段插槽使用的赋值函数。
+ * 生成字段插槽使用的赋值函数，插槽值不做类型归一化。
  *
  * @param field 字段配置
  * @returns 接收控件值并写回表单的函数
  */
 function createValueSetter(field: FormField) {
-  return (value: FormValue) => setFieldValue(field, value)
+  return (value: FormValue) => applyFieldValue(field, value)
 }
 
 /** 获取字符串值，输入框、下拉与日期使用；空字符串按未填写处理，保证控件显示 placeholder */
@@ -463,7 +472,7 @@ defineExpose({ validate, reset, clearValidate })
   <ElForm
     ref="formRef"
     class="config-form"
-    :style="rowGapStyle"
+    :style="formStyle"
     :model="values"
     :label-position="labelPosition"
     :label-width="labelWidth"
@@ -660,7 +669,7 @@ defineExpose({ validate, reset, clearValidate })
 }
 
 .config-form :deep(.el-form-item) {
-  margin-bottom: var(--config-form-row-gap, 16px);
+  margin-bottom: calc(var(--config-form-row-gap, 16) * 1px);
 }
 
 .config-form :deep(.el-form-item__label) {

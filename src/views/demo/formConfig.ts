@@ -11,6 +11,7 @@ export const formInitialValues: FormValues = {
   enabled: true,
   joinDate: '',
   employeeNo: '',
+  attachments: ['示例附件.pdf'],
   reportTime: '',
   remindTime: '',
   office: [],
@@ -98,6 +99,12 @@ export const formFields: FormField[] = [
     label: '工号（插槽）',
     type: 'input',
     placeholder: '由字段插槽渲染',
+  },
+  {
+    name: 'attachments',
+    label: '附件（插槽）',
+    type: 'input',
+    placeholder: '由字段插槽渲染上传控件',
   },
   {
     name: 'reportTime',

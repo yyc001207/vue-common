@@ -142,7 +142,7 @@ vue-common/
 
 - 新增组件必须在同一目录提供 `.element.ts` 与 `.ant.ts` 两份独立实现，函数签名、返回值与行为保持一致。
 - 禁止为两份实现再包一层统一入口；实现文件不得引用 store、环境变量、路径别名或其他组件，派生组件（如 SearchForm 组合 Form）除外。
-- UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*` 与 `src/main.ts` 中直接导入。
+- UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*`、`src/views/demo/**/*.element.vue`、`src/views/demo/**/*.ant.vue` 与 `src/main.ts` 中直接导入。
 - 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入。
 - 通用方法放在 `src/utils`，跨组件状态放在 `src/stores`，可复用组合式函数放在 `src/composables`。
 - 新增组件后必须在演示页同时验证两套实现，并保证 `pnpm build` 通过。

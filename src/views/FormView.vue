@@ -4,6 +4,8 @@ import FormAnt from '../components/Form/Form.ant.vue'
 import FormElement from '../components/Form/Form.element.vue'
 import type { FormField, FormFieldOption, FormValues } from '../components/Form/types'
 import { formFields as baseFields, formInitialValues } from './demo/formConfig'
+import UploadFieldAnt from './demo/UploadField.ant.vue'
+import UploadFieldElement from './demo/UploadField.element.vue'
 
 const columnCount = ref(2)
 const rowGap = ref(16)
@@ -155,6 +157,18 @@ function handleAntReset() {
 function inputValue(event: Event): string {
   return (event.target as HTMLInputElement).value
 }
+
+/**
+ * 读取附件字段的槽值，过滤出文件名。
+ *
+ * @param value 字段值
+ * @returns 文件名列表
+ */
+function attachmentNames(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : []
+}
 </script>
 
 <template>
@@ -162,7 +176,7 @@ function inputValue(event: Event): string {
     <header class="demo-head">
       <h1>配置式表单</h1>
       <p class="muted">
-        同一份字段配置并排展示两套实现，覆盖输入、文本域、数字、开关、下拉、单选、多选、日期、日期范围、日期时间、时间、级联、树选择、滑块与评分；省份、城市与所属部门均为异步选项，加载期间下拉显示「加载中...」，提交与重置由页面调用组件暴露的 validate / reset 方法控制。
+        同一份字段配置并排展示两套实现，覆盖输入、文本域、数字、开关、下拉、单选、多选、日期、日期范围、日期时间、时间、级联、树选择、滑块与评分；省份、城市与所属部门均为异步选项，加载期间下拉显示「加载中...」；附件由 ElUpload 与 Ant Upload 通过字段插槽接入，上传请求用 600ms 延时模拟。
       </p>
     </header>
 
@@ -234,7 +248,7 @@ function inputValue(event: Event): string {
           <h2 class="card__title">Element Plus</h2>
         </header>
         <p class="demo-desc">
-          选择省份后城市选项异步加载并自动选中第一项；企业名称显隐、客户等级禁用、工号插槽与表单校验均可直接操作；下方继续展示日期时间、时间、级联、树选择、滑块、评分和数字控件。
+          选择省份后城市选项异步加载并自动选中第一项；企业名称显隐、客户等级禁用、工号与附件插槽、表单校验均可直接操作；下方继续展示日期时间、时间、级联、树选择、滑块、评分和数字控件。
         </p>
         <FormElement
           ref="elementFormRef"
@@ -251,6 +265,13 @@ function inputValue(event: Event): string {
               :disabled="disabled"
               placeholder="通过字段插槽渲染"
               @input="setValue(inputValue($event))"
+            />
+          </template>
+          <template #field-attachments="{ value, disabled, setValue }">
+            <UploadFieldElement
+              :model-value="attachmentNames(value)"
+              :disabled="disabled"
+              @update:model-value="setValue"
             />
           </template>
         </FormElement>
@@ -285,6 +306,13 @@ function inputValue(event: Event): string {
               :disabled="disabled"
               placeholder="通过字段插槽渲染"
               @input="setValue(inputValue($event))"
+            />
+          </template>
+          <template #field-attachments="{ value, disabled, setValue }">
+            <UploadFieldAnt
+              :model-value="attachmentNames(value)"
+              :disabled="disabled"
+              @update:model-value="setValue"
             />
           </template>
         </FormAnt>

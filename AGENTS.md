@@ -50,8 +50,9 @@
 - 禁止创建统一入口组件或函数按条件选择实现，也禁止把两份实现包装成同一套 props 的对外组件。
 - 派生组件只允许组合对应 UI 库的基础组件（如 `SearchForm` 组合 `Form`），不得依赖其他业务组件或项目内模块。
 - 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入；本工程在 `src/main.ts` 中同时引入两套样式。
-- UI 库直接导入只允许出现在两类位置：
+- UI 库直接导入只允许出现在以下位置：
   - `src/components/**/*.element.*`、`src/components/**/*.ant.*`；
+  - `src/views/demo/**/*.element.vue`、`src/views/demo/**/*.ant.vue`（仅用于双库演示，不作为可移植组件）；
   - `src/main.ts`（仅用于演示工程同时注册两个 UI 库）。
 - 页面、store、router、utils、composables 禁止导入 `element-plus`、`ant-design-vue`。
 - 新增组件必须补齐两份实现，在 `src/views/DemoView.vue` 或对应专题展示页（如 `SearchFormView.vue`）同一页面分别演示，并在 `docs/components/` 下新增或更新对应组件文档，记录参数、返回值与复制步骤。
@@ -69,6 +70,7 @@
 - 代码风格与现有代码保持一致：2 空格缩进、单引号、语句末尾不写分号、对象与数组末尾不保留多余逗号。
 - 命名规则：组件目录与组件文件 PascalCase；组合式函数 `useXxx`；工具函数与变量 camelCase；常量 UPPER_SNAKE_CASE；组件对外暴露的 CSS 类名使用组件名 kebab-case 前缀加 BEM（如 `confirm-dialog__footer`）。
 - 模板中禁止使用 `v-html` 渲染不可信内容；列表渲染必须提供稳定的 `:key`，禁止用数组下标作为可增删列表的 key。
+- 组件模板避免使用行内 `style` 设置尺寸、间距与颜色，样式统一写在 `<style scoped>`；`width: 100%` 等占满容器的布局写法可保留，禁止在行内直接写 `px`，动态尺寸使用无单位 CSS 变量并在样式表中用 `calc()` 换算。
 - 组件公共逻辑优先抽到 `src/utils` 或 `src/composables`，禁止在多个组件中复制粘贴同一段实现。
 
 ## 6. 构建与验证

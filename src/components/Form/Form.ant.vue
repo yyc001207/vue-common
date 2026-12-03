@@ -72,23 +72,32 @@ const normalizedColumns = computed(() => Math.min(4, Math.max(1, Math.floor(prop
 /** 每个字段默认占据的栅格数 */
 const colSpan = computed(() => 24 / normalizedColumns.value)
 
-/** 行间距样式，通过 CSS 变量统一两套实现的字段上下间距 */
-const rowGapStyle = computed(() => ({
-  '--config-form-row-gap': `${Math.max(0, props.rowGap)}px`,
-}))
+/** 标签宽度估算值（px），labelWidth 为 auto 时按最长标签计算 */
+const autoLabelWidth = computed(() => {
+  const maxLength = props.fields.reduce((max, field) => Math.max(max, field.label.length), 0)
+  return Math.max(72, maxLength * 14 + 24)
+})
+
+/** 是否使用自定义标签宽度 */
+const hasCustomLabelWidth = computed(() => props.labelWidth !== 'auto')
+
+/** 表单样式：只放无单位变量，px 换算与标签宽度规则放在 scoped 样式中 */
+const formStyle = computed(() => {
+  const style: Record<string, string | number> = {
+    '--config-form-row-gap': Math.max(0, props.rowGap),
+    '--config-form-label-width': autoLabelWidth.value,
+  }
+  if (hasCustomLabelWidth.value) {
+    style['--config-form-label-width-custom'] = props.labelWidth
+  }
+  return style
+})
 
 /** 标签在顶部时使用垂直布局，其余按左右对齐处理 */
 const formLayout = computed(() => (props.labelPosition === 'top' ? 'vertical' : 'horizontal'))
 
 /** 左右布局下的标签对齐方式 */
 const labelAlign = computed(() => (props.labelPosition === 'left' ? 'left' : 'right'))
-
-/** 标签宽度：auto 时按最长标签估算，保证单行展示 */
-const resolvedLabelWidth = computed(() => {
-  if (props.labelWidth !== 'auto') return props.labelWidth
-  const maxLength = props.fields.reduce((max, field) => Math.max(max, field.label.length), 0)
-  return `${Math.max(72, maxLength * 14 + 24)}px`
-})
 
 /** 需要展示的字段，visible 返回 false 的字段不渲染也不参与校验 */
 const visibleFields = computed(() =>
@@ -368,27 +377,36 @@ function normalizeValue(type: FormFieldType, value: unknown): FormValue {
 }
 
 /**
+ * 写入字段值并同步 v-model，供内置控件与字段插槽共用。
+ *
+ * @param field 字段配置
+ * @param value 归一化后的表单值
+ */
+function applyFieldValue(field: FormField, value: FormValue) {
+  values[field.name] = value
+  const patch = field.onChange?.(value, { ...values })
+  if (patch) mergeValues(patch)
+  emit('update:modelValue', { ...values })
+}
+
+/**
  * 更新单个字段的值，并同步到 v-model。
  *
  * @param field 字段配置
  * @param value 控件回传的值
  */
 function setFieldValue(field: FormField, value: unknown) {
-  const nextValue = normalizeValue(field.type, value)
-  values[field.name] = nextValue
-  const patch = field.onChange?.(nextValue, { ...values })
-  if (patch) mergeValues(patch)
-  emit('update:modelValue', { ...values })
+  applyFieldValue(field, normalizeValue(field.type, value))
 }
 
 /**
- * 生成字段插槽使用的赋值函数。
+ * 生成字段插槽使用的赋值函数，插槽值不做类型归一化。
  *
  * @param field 字段配置
  * @returns 接收控件值并写回表单的函数
  */
 function createValueSetter(field: FormField) {
-  return (value: FormValue) => setFieldValue(field, value)
+  return (value: FormValue) => applyFieldValue(field, value)
 }
 
 /** 获取字符串值，输入框、下拉与日期使用；空字符串按未填写处理，保证 Ant 控件显示 placeholder */
@@ -470,12 +488,14 @@ defineExpose({ validate, reset, clearValidate })
   <Form
     ref="formRef"
     class="config-form"
-    :style="rowGapStyle"
+    :class="{
+      'config-form--horizontal': labelPosition !== 'top',
+      'config-form--label-custom': hasCustomLabelWidth,
+    }"
+    :style="formStyle"
     :model="values"
     :layout="formLayout"
     :label-align="labelAlign"
-    :label-col="labelPosition === 'top' ? undefined : { style: { width: resolvedLabelWidth } }"
-    :wrapper-col="labelPosition === 'top' ? undefined : { style: { flex: 1 } }"
     :disabled="disabled"
     @submit.prevent="handleSubmit"
   >
@@ -650,7 +670,16 @@ defineExpose({ validate, reset, clearValidate })
 }
 
 .config-form :deep(.ant-form-item) {
-  margin-bottom: var(--config-form-row-gap, 16px);
+  margin-bottom: calc(var(--config-form-row-gap, 16) * 1px);
+}
+
+.config-form--horizontal :deep(.ant-form-item-label) {
+  flex: 0 0 auto;
+  width: calc(var(--config-form-label-width, 108) * 1px);
+}
+
+.config-form--horizontal.config-form--label-custom :deep(.ant-form-item-label) {
+  width: var(--config-form-label-width-custom);
 }
 
 .config-form :deep(.ant-form-item-label > label) {
