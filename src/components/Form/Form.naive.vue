@@ -78,14 +78,19 @@ const normalizedColumns = computed(() => Math.min(4, Math.max(1, Math.floor(prop
 /** 每个字段默认占据的栅格数 */
 const colSpan = computed(() => 24 / normalizedColumns.value)
 
+/** 行间距样式，通过无单位 CSS 变量交给样式表换算，避免行内出现 px */
+const formStyle = computed(() => ({
+  '--config-form-row-gap': Math.max(0, props.rowGap),
+}))
+
 /** Naive UI 只有 left / top 两种标签位置，right 通过 left + 右对齐实现 */
 const formLabelPlacement = computed<'left' | 'top'>(() =>
   props.labelPosition === 'top' ? 'top' : 'left',
 )
 
-/** 左右布局下的标签对齐方式 */
+/** 标签对齐方式：顶部布局与左侧布局统一左上对齐，只有右侧布局右对齐 */
 const formLabelAlign = computed<'left' | 'right'>(() =>
-  props.labelPosition === 'left' ? 'left' : 'right',
+  props.labelPosition === 'right' ? 'right' : 'left',
 )
 
 /** 需要展示的字段，visible 返回 false 的字段不渲染也不参与校验 */
@@ -489,6 +494,7 @@ defineExpose({ validate, reset, clearValidate })
   <NForm
     ref="formRef"
     class="config-form"
+    :style="formStyle"
     :model="values"
     :label-placement="formLabelPlacement"
     :label-align="formLabelAlign"
@@ -496,7 +502,7 @@ defineExpose({ validate, reset, clearValidate })
     :disabled="disabled"
     @submit.prevent="handleSubmit"
   >
-    <NGrid :cols="24" :x-gap="16" :y-gap="rowGap">
+    <NGrid :cols="24" :x-gap="16">
       <NFormItemGi
         v-for="field in visibleFields"
         :key="field.name"
@@ -686,14 +692,9 @@ defineExpose({ validate, reset, clearValidate })
   margin-bottom: 0;
 }
 
-/* Naive 默认给校验信息预留 24px 高度，行间距会被放大；这里改为按内容占位 */
+/* Naive 默认给校验信息预留 24px 高度，这里改为与 rowGap 一致，用预留高度承担行间距 */
 .config-form :deep(.n-form-item-feedback-wrapper) {
-  min-height: 0;
-  padding: 0;
-}
-
-.config-form :deep(.n-form-item-feedback) {
-  padding: 4px 0 0 2px;
+  min-height: calc(var(--config-form-row-gap, 16) * 1px);
 }
 
 .config-form :deep(.n-select) {

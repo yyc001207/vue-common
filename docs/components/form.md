@@ -19,7 +19,7 @@
 | labelWidth | string | auto | 标签宽度，labelPosition 为 left / right 时生效，auto 表示按最长标签自适应 |
 | disabled | boolean | false | 是否禁用整个表单 |
 
-`rowGap` 统一转换为字段之间的垂直间距：Element Plus 与 Ant Design Vue 使用 `margin-bottom`，Naive UI 使用 `NGrid` 的 `y-gap`；字段之间的水平间距由内部栅格固定为 16px。
+`rowGap` 统一转换为字段之间的垂直间距：Element Plus 与 Ant Design Vue 使用 `margin-bottom`，Naive UI 的 `NGrid` 不再额外设置 `y-gap`，而是把 `rowGap` 写入校验反馈区的预留高度，由反馈区同时承担行间距；字段之间的水平间距由内部栅格固定为 16px。
 
 ## 字段配置
 
