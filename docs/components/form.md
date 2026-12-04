@@ -1,9 +1,10 @@
 # Form 配置式表单
 
-配置式可编辑表单，基于组件库自身的 Form 与栅格布局实现：Element Plus 使用 `ElForm` + `ElRow` / `ElCol`，Ant Design Vue 使用 `Form` + `Row` / `Col`。支持 `input`、`textarea`、`number`、`switch`、`select`、`radio`、`checkbox`、`date`、`dateRange`、`datetime`、`time`、`cascader`、`treeSelect`、`slider`、`rate` 十五类字段；提交与重置按钮不内置，由弹框底部或页面按钮触发组件暴露的方法。[SearchForm](../../src/components/SearchForm/SearchForm.element.vue) 也基于本组件派生。
+配置式可编辑表单，基于组件库自身的 Form 与栅格布局实现：Element Plus 使用 `ElForm` + `ElRow` / `ElCol`，Ant Design Vue 使用 `Form` + `Row` / `Col`，Naive UI 使用 `NForm` + `NGrid` / `NFormItemGi`。支持 `input`、`textarea`、`number`、`switch`、`select`、`radio`、`checkbox`、`date`、`dateRange`、`datetime`、`time`、`cascader`、`treeSelect`、`slider`、`rate` 十五类字段；提交与重置按钮不内置，由弹框底部或页面按钮触发组件暴露的方法。[SearchForm](../../src/components/SearchForm/SearchForm.element.vue) 也基于本组件派生。
 
 - Element Plus 实现：[Form.element.vue](../../src/components/Form/Form.element.vue)
 - Ant Design Vue 实现：[Form.ant.vue](../../src/components/Form/Form.ant.vue)
+- Naive UI 实现：[Form.naive.vue](../../src/components/Form/Form.naive.vue)
 - 共享类型：[types.ts](../../src/components/Form/types.ts)
 
 ## 参数
@@ -18,7 +19,7 @@
 | labelWidth | string | auto | 标签宽度，labelPosition 为 left / right 时生效，auto 表示按最长标签自适应 |
 | disabled | boolean | false | 是否禁用整个表单 |
 
-`rowGap` 统一转换为字段的上下 `margin-bottom`，两套实现的垂直间距保持一致；字段之间的水平间距由内部栅格固定为 16px。
+`rowGap` 统一转换为字段之间的垂直间距：Element Plus 与 Ant Design Vue 使用 `margin-bottom`，Naive UI 使用 `NGrid` 的 `y-gap`；字段之间的水平间距由内部栅格固定为 16px。
 
 ## 字段配置
 
@@ -45,23 +46,25 @@
 
 ## 字段类型
 
-| type | Element Plus 控件 | Ant Design Vue 控件 | 值类型 |
-| --- | --- | --- | --- |
-| input | ElInput | Input | string |
-| textarea | ElInput type="textarea" | Textarea | string |
-| number | ElInputNumber | InputNumber | number |
-| switch | ElSwitch | Switch | boolean |
-| select | ElSelect | Select | string |
-| radio | ElRadioGroup | RadioGroup | string |
-| checkbox | ElCheckboxGroup | CheckboxGroup | string[] |
-| date | ElDatePicker | DatePicker | string，格式 YYYY-MM-DD |
-| dateRange | ElDatePicker type="daterange" | RangePicker | string[]，格式 YYYY-MM-DD |
-| datetime | ElDatePicker type="datetime" | DatePicker show-time | string，格式 YYYY-MM-DD HH:mm:ss |
-| time | ElTimePicker | TimePicker | string，格式 HH:mm:ss |
-| cascader | ElCascader | Cascader | string[]，各级 value 组成的路径 |
-| treeSelect | ElTreeSelect | TreeSelect | string |
-| slider | ElSlider | Slider | number |
-| rate | ElRate | Rate | number |
+| type | Element Plus 控件 | Ant Design Vue 控件 | Naive UI 控件 | 值类型 |
+| --- | --- | --- | --- | --- |
+| input | ElInput | Input | NInput | string |
+| textarea | ElInput type="textarea" | Textarea | NInput type="textarea" | string |
+| number | ElInputNumber | InputNumber | NInputNumber | number |
+| switch | ElSwitch | Switch | NSwitch | boolean |
+| select | ElSelect | Select | NSelect | string |
+| radio | ElRadioGroup | RadioGroup | NRadioGroup | string |
+| checkbox | ElCheckboxGroup | CheckboxGroup | NCheckboxGroup | string[] |
+| date | ElDatePicker | DatePicker | NDatePicker | string，格式 YYYY-MM-DD |
+| dateRange | ElDatePicker type="daterange" | RangePicker | NDatePicker type="daterange" | string[]，格式 YYYY-MM-DD |
+| datetime | ElDatePicker type="datetime" | DatePicker show-time | NDatePicker type="datetime" | string，格式 YYYY-MM-DD HH:mm:ss |
+| time | ElTimePicker | TimePicker | NTimePicker | string，格式 HH:mm:ss |
+| cascader | ElCascader | Cascader | NCascader | string[]，各级 value 组成的路径 |
+| treeSelect | ElTreeSelect | TreeSelect | NTreeSelect | string |
+| slider | ElSlider | Slider | NSlider | number |
+| rate | ElRate | Rate | NRate | number |
+
+Naive UI 的日期与时间控件以时间戳为原生值，实现中统一开启 `formatted-value` 并配置 `value-format`，因此对外仍然读写与另外两套一致的字符串。
 
 ## 校验规则
 
@@ -77,7 +80,7 @@
 - 一条规则只表达一种校验，需要同时校验必填与长度时请拆成多条规则。
 - 未配置 `message` 时，必填提示为「请输入 / 请选择 + 标签」，长度与正则提示按规则自动生成。
 - `validator` 会收到当前表单值，可用于条件必填等场景。
-- 需要组件库完整校验能力时，用 `nativeRules` 直接透传原生规则，例如 Ant Design Vue 的 `type`、`enum`、`transform` 等属性。
+- 需要组件库完整校验能力时，用 `nativeRules` 直接透传原生规则，例如 Ant Design Vue 的 `type`、`enum`、`transform` 等属性，或 Naive UI 的 `trigger`、`asyncValidator` 等属性。
 
 ```ts
 {
@@ -187,7 +190,7 @@ const fields: FormField[] = [
 </FormElement>
 ```
 
-插槽字段仍受外层 Form.Item 的 `prop` / `name` 约束，调用 `validate()` 时会一起校验；输入过程中不会自动触发校验，因为 UI 库只监听内置控件。
+插槽字段仍受外层 Form.Item / NFormItem 的 `prop` / `path` 约束，调用 `validate()` 时会一起校验；输入过程中不会自动触发校验，因为 UI 库只监听内置控件。
 
 插槽的 `setValue` 不做类型归一化，可以直接写入 `string[]` 等任意 `FormValue`。上传、富文本、颜色选择器等库差异较大的控件建议由业务侧维护独立组件，通过该插槽接入，表单只保存业务需要的值。配置式表单演示页中的「附件（插槽）」分别用 `ElUpload` 与 `Upload` 演示该方式，上传请求用 600ms 延时模拟，成功后把文件名写回表单。
 
@@ -263,7 +266,7 @@ function handleReset() {
 </template>
 ```
 
-Ant Design Vue 版本只需把导入路径换成 `Form.ant.vue`，其余用法完全一致。
+Ant Design Vue 版本只需把导入路径换成 `Form.ant.vue`，Naive UI 版本换成 `Form.naive.vue`，其余用法完全一致。
 
 ## 异步选项
 
@@ -340,8 +343,8 @@ onConfirm: async () => {
 
 ## 复制到其他项目
 
-复制目标 UI 库对应的 `.vue` 文件与 `types.ts` 即可；组件只依赖对应 UI 库与共享类型，不依赖项目内的 store、路由或路径别名。
+复制目标 UI 库对应的 `.vue` 文件与 `types.ts` 即可；组件只依赖对应 UI 库与共享类型，不依赖项目内的 store、路由或路径别名。Naive UI 版本还依赖 `naive-ui` 的 `NForm`、`NGrid` 与各类表单控件，目标项目已安装 `naive-ui` 即可。
 
 `SearchForm` 与 `QueryTable` 依赖本组件：复制 SearchForm 时需同时复制 `Form` 目录；复制 QueryTable 时需同时复制 `SearchForm` 与 `Form` 目录，并保持相邻位置。
 
-新增字段类型时，在 `types.ts` 的 `FormFieldType` 中补充类型，并在两份实现里各加一个控件分支，保持值归一化与规则触发时机一致即可。
+新增字段类型时，在 `types.ts` 的 `FormFieldType` 中补充类型，并在三份实现里各加一个控件分支，保持值归一化与规则触发时机一致即可。

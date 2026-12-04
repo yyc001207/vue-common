@@ -1,11 +1,12 @@
 # Drawer 抽屉
 
-函数式抽屉，调用 `openDrawer(options)` 后在 body 中自动创建抽屉，关闭后自动卸载，无需在模板中声明组件。函数名、参数、返回值与异常行为在 Element Plus 与 Ant Design Vue 两份实现中保持一致。
+函数式抽屉，调用 `openDrawer(options)` 后在 body 中自动创建抽屉，关闭后自动卸载，无需在模板中声明组件。函数名、参数、返回值与异常行为在 Element Plus、Ant Design Vue 与 Naive UI 三份实现中保持一致。
 
 抽屉空间较大，适合承载表格、详情等较多展示内容或表单；删除确认这类轻量交互建议使用 [Modal](./modal.md)。
 
 - Element Plus 实现：[Drawer.element.ts](../../src/components/Drawer/Drawer.element.ts)，基于 `ElDrawer`
 - Ant Design Vue 实现：[Drawer.ant.ts](../../src/components/Drawer/Drawer.ant.ts)，基于 Ant Design Vue 的 `Drawer`
+- Naive UI 实现：[Drawer.naive.ts](../../src/components/Drawer/Drawer.naive.ts)，基于 `NDrawer` + `NDrawerContent`
 - 共享类型：[types.ts](../../src/components/Drawer/types.ts)
 
 ## 返回值
@@ -58,7 +59,7 @@ Promise 行为：
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | text | string | - | 按钮文案，同时作为列表 key，需保持唯一 |
-| type | default \| primary \| danger | default | 按钮类型，两套实现分别映射到组件库对应样式 |
+| type | default \| primary \| danger | default | 按钮类型，三套实现分别映射到组件库对应样式 |
 | disabled | boolean | false | 是否禁用 |
 | onClick | (actions) => void | - | 点击回调，可复用 confirm、cancel 与 confirmLoading |
 
@@ -186,18 +187,20 @@ handle.cancel()
 
 ## 与组件库 props 对应
 
-| 本组件 | Element Plus | Ant Design Vue |
-| --- | --- | --- |
-| title | title | title |
-| size | size | width / height |
-| placement | direction（right → rtl、left → ltr、top → ttb、bottom → btt） | placement |
-| mask | modal | mask |
-| maskClosable | closeOnClickModal | maskClosable |
-| closeOnEsc | closeOnPressEscape | keyboard |
-| showClose | showClose | closable |
-| className | class | rootClassName |
-| footer | footer 插槽 | footer 插槽 |
+| 本组件 | Element Plus | Ant Design Vue | Naive UI |
+| --- | --- | --- | --- |
+| title | title | title | NDrawerContent title |
+| size | size | width / height | width / height |
+| placement | direction（right → rtl、left → ltr、top → ttb、bottom → btt） | placement | placement |
+| mask | modal | mask | showMask |
+| maskClosable | closeOnClickModal | maskClosable | maskClosable |
+| closeOnEsc | closeOnPressEscape | keyboard | closeOnEsc |
+| showClose | showClose | closable | NDrawerContent closable |
+| className | class | rootClassName | class |
+| footer | footer 插槽 | footer 插槽 | NDrawerContent footer 插槽 |
+
+Naive UI 抽屉的内容区域由 `NDrawerContent` 承载，标题、关闭按钮与底部都需要放在该组件内；函数式实现已自动完成这一层组合，调用方无需感知。
 
 ## 复制到其他项目
 
-从 `src/components/Drawer` 复制 `types.ts` 与目标 UI 库对应的一个实现文件，按目标项目路径调整 `import` 即可；无需复制 `src/main.ts`、`src/views` 或演示页面。
+从 `src/components/Drawer` 复制 `types.ts` 与目标 UI 库对应的一个实现文件，按目标项目路径调整 `import` 即可；无需复制 `src/main.ts`、`src/views` 或演示页面。Naive UI 实现还依赖 `naive-ui` 提供的 `NDrawerContent` 与 `NConfigProvider`，目标项目已安装 `naive-ui` 即可。

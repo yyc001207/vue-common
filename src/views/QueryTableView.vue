@@ -9,6 +9,7 @@
 import { ref } from 'vue'
 import QueryTableAnt from '../components/QueryTable/QueryTable.ant.vue'
 import QueryTableElement from '../components/QueryTable/QueryTable.element.vue'
+import QueryTableNaive from '../components/QueryTable/QueryTable.naive.vue'
 import type { QueryTableExpose, QueryTableParams } from '../components/QueryTable/types'
 import {
   queryDemoUsers,
@@ -17,16 +18,19 @@ import {
 } from './demo/queryTableConfig'
 import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 
-type DemoUi = 'element' | 'ant'
+type DemoUi = 'element' | 'ant' | 'naive'
 
 const activeUi = ref<DemoUi>('element')
 const toolbarAlign = ref<'left' | 'right'>('left')
 const elementTableRef = ref<QueryTableExpose | null>(null)
 const antTableRef = ref<QueryTableExpose | null>(null)
+const naiveTableRef = ref<QueryTableExpose | null>(null)
 const elementLog = ref('尚未发起查询')
 const antLog = ref('尚未发起查询')
+const naiveLog = ref('尚未发起查询')
 const elementSelected = ref(0)
 const antSelected = ref(0)
+const naiveSelected = ref(0)
 
 /**
  * 将最终查询参数格式化为展示文本。
@@ -53,7 +57,9 @@ function formatParams(params: QueryTableParams): string {
  */
 function handleQueryChange(ui: DemoUi, params: QueryTableParams) {
   const text = formatParams(params)
-  if (ui === 'ant') {
+  if (ui === 'naive') {
+    naiveLog.value = text
+  } else if (ui === 'ant') {
     antLog.value = text
   } else {
     elementLog.value = text
@@ -67,7 +73,9 @@ function handleQueryChange(ui: DemoUi, params: QueryTableParams) {
  * @param rows 选中的行数据
  */
 function handleSelectionChange(ui: DemoUi, rows: unknown[]) {
-  if (ui === 'ant') {
+  if (ui === 'naive') {
+    naiveSelected.value = rows.length
+  } else if (ui === 'ant') {
     antSelected.value = rows.length
   } else {
     elementSelected.value = rows.length
@@ -93,7 +101,9 @@ function formatAmount(value: unknown): string {
  */
 function handleRowAction(ui: DemoUi, action: string, name: unknown) {
   const text = `操作：${action} ${String(name)}`
-  if (ui === 'ant') {
+  if (ui === 'naive') {
+    naiveLog.value = text
+  } else if (ui === 'ant') {
     antLog.value = text
   } else {
     elementLog.value = text
@@ -119,6 +129,16 @@ function refreshAnt() {
 function resetAnt() {
   void antTableRef.value?.reset()
 }
+
+/** 调用 Naive UI 版本的 refresh 方法 */
+function refreshNaive() {
+  void naiveTableRef.value?.refresh()
+}
+
+/** 调用 Naive UI 版本的 reset 方法 */
+function resetNaive() {
+  void naiveTableRef.value?.reset()
+}
 </script>
 
 <template>
@@ -126,7 +146,7 @@ function resetAnt() {
     <header class="demo-head">
       <h1>查询表格</h1>
       <p class="muted">
-        搜索区、工具栏与分页由组件内部维护；单元格与操作列通过 cell-列key 插槽自定义，通过标签切换查看两套实现，表体按卡片真实高度内部滚动。
+        搜索区、工具栏与分页由组件内部维护；单元格与操作列通过 cell-列key 插槽自定义，通过标签切换查看三套实现，表体按卡片真实高度内部滚动。
       </p>
     </header>
 
@@ -221,7 +241,7 @@ function resetAnt() {
         </QueryTableElement>
       </article>
 
-      <article v-else class="card demo-card">
+      <article v-else-if="activeUi === 'ant'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
           <span class="muted">已选 {{ antSelected }} 项</span>
@@ -280,6 +300,69 @@ function resetAnt() {
             </div>
           </template>
         </QueryTableAnt>
+      </article>
+
+      <article v-else class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Naive UI</h2>
+          <span class="muted">已选 {{ naiveSelected }} 项</span>
+        </header>
+        <p class="demo-log" :title="naiveLog">{{ naiveLog }}</p>
+        <QueryTableNaive
+          ref="naiveTableRef"
+          :columns="queryTableColumns"
+          :fields="queryTableFields"
+          :query="queryDemoUsers"
+          :toolbar-align="toolbarAlign"
+          :search-columns="3"
+          :page-size="20"
+          :page-sizes="[10, 20, 50]"
+          fit-height
+          selectable
+          @query-change="(params) => handleQueryChange('naive', params)"
+          @selection-change="(rows) => handleSelectionChange('naive', rows)"
+        >
+          <template #toolbar>
+            <button type="button" class="link-button link-button--primary" @click="refreshNaive">
+              刷新
+            </button>
+            <button type="button" class="link-button" @click="resetNaive">重置</button>
+          </template>
+          <template #cell-status="{ row }">
+            <span
+              class="demo-status"
+              :class="row.status === 'enabled' ? 'demo-status--enabled' : 'demo-status--disabled'"
+            >
+              {{ row.status === 'enabled' ? '启用' : '停用' }}
+            </span>
+          </template>
+          <template #cell-amount="{ row }">{{ formatAmount(row.amount) }}</template>
+          <template #cell-operate="{ row }">
+            <div class="demo-row-actions">
+              <button
+                type="button"
+                class="demo-row-actions__button"
+                @click="handleRowAction('naive', '查看', row.name)"
+              >
+                查看
+              </button>
+              <button
+                type="button"
+                class="demo-row-actions__button"
+                @click="handleRowAction('naive', '编辑', row.name)"
+              >
+                编辑
+              </button>
+              <button
+                type="button"
+                class="demo-row-actions__button demo-row-actions__button--danger"
+                @click="handleRowAction('naive', '删除', row.name)"
+              >
+                删除
+              </button>
+            </div>
+          </template>
+        </QueryTableNaive>
       </article>
     </section>
   </div>

@@ -9,6 +9,7 @@
 import { ref } from 'vue'
 import QueryTableAnt from '../components/QueryTable/QueryTable.ant.vue'
 import QueryTableElement from '../components/QueryTable/QueryTable.element.vue'
+import QueryTableNaive from '../components/QueryTable/QueryTable.naive.vue'
 import type {
   QueryTableExpose,
   QueryTableParams,
@@ -25,14 +26,16 @@ import {
 import type { DemoDepartment } from './demo/treeTableConfig'
 import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 
-type DemoUi = 'element' | 'ant'
+type DemoUi = 'element' | 'ant' | 'naive'
 
 const activeUi = ref<DemoUi>('element')
 const toolbarAlign = ref<'left' | 'right'>('left')
 const elementTableRef = ref<QueryTableExpose | null>(null)
 const antTableRef = ref<QueryTableExpose | null>(null)
+const naiveTableRef = ref<QueryTableExpose | null>(null)
 const elementLog = ref('尚未发起查询')
 const antLog = ref('尚未发起查询')
+const naiveLog = ref('尚未发起查询')
 
 const treeData = listToTree(demoDepartments)
 const restoredList = treeToList(treeData)
@@ -144,7 +147,9 @@ async function queryDepartments(
  */
 function handleQueryChange(ui: DemoUi, params: QueryTableParams) {
   const text = `search=${JSON.stringify(params.search)}`
-  if (ui === 'ant') {
+  if (ui === 'naive') {
+    naiveLog.value = text
+  } else if (ui === 'ant') {
     antLog.value = text
   } else {
     elementLog.value = text
@@ -170,6 +175,16 @@ function refreshAnt() {
 function resetAnt() {
   void antTableRef.value?.reset()
 }
+
+/** 调用 Naive UI 版本的 refresh 方法 */
+function refreshNaive() {
+  void naiveTableRef.value?.refresh()
+}
+
+/** 调用 Naive UI 版本的 reset 方法 */
+function resetNaive() {
+  void naiveTableRef.value?.reset()
+}
 </script>
 
 <template>
@@ -177,7 +192,7 @@ function resetAnt() {
     <header class="demo-head">
       <h1>树形表格</h1>
       <p class="muted">
-        扁平列表经 listToTree 转成树后交给 QueryTable 的 tree 模式；搜索区、工具栏与列表页一致，通过标签切换查看两套实现，表体按卡片真实高度滚动。
+        扁平列表经 listToTree 转成树后交给 QueryTable 的 tree 模式；搜索区、工具栏与列表页一致，通过标签切换查看三套实现，表体按卡片真实高度滚动。
       </p>
       <p class="muted demo-summary">
         平铺 {{ demoDepartments.length }} 条 · 根节点 {{ treeData.length }} 个 · treeToList {{ restoredList.length }} 条 · DFS {{ dfsResults.length }} 个节点 · 最大深度 {{ maxDepth }}（{{ depthSummary }}）
@@ -239,7 +254,7 @@ function resetAnt() {
         </QueryTableElement>
       </article>
 
-      <article v-else class="card demo-card">
+      <article v-else-if="activeUi === 'ant'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
@@ -262,6 +277,33 @@ function resetAnt() {
             <AButton @click="resetAnt">重置</AButton>
           </template>
         </QueryTableAnt>
+      </article>
+
+      <article v-else class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Naive UI</h2>
+        </header>
+        <p class="demo-log" :title="naiveLog">{{ naiveLog }}</p>
+        <QueryTableNaive
+          ref="naiveTableRef"
+          :columns="treeTableColumns"
+          :fields="treeSearchFields"
+          :query="queryDepartments"
+          :toolbar-align="toolbarAlign"
+          :search-columns="2"
+          :show-pagination="false"
+          fit-height
+          tree
+          border
+          @query-change="(params) => handleQueryChange('naive', params)"
+        >
+          <template #toolbar>
+            <button type="button" class="link-button link-button--primary" @click="refreshNaive">
+              刷新
+            </button>
+            <button type="button" class="link-button" @click="resetNaive">重置</button>
+          </template>
+        </QueryTableNaive>
       </article>
     </section>
   </div>

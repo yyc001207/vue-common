@@ -16,27 +16,28 @@
 
 ## 组织方式
 
-每个功能使用一个 PascalCase 目录，目录内包含共享类型与两份互不依赖的实现：
+每个功能使用一个 PascalCase 目录，目录内包含共享类型与三份互不依赖的实现：
 
 ```text
 SearchForm/
-├── types.ts                    # 对外参数类型，两份实现共用
+├── types.ts                    # 对外参数类型，三份实现共用
 ├── SearchForm.element.vue      # Element Plus 实现
-└── SearchForm.ant.vue          # Ant Design Vue 实现
+├── SearchForm.ant.vue          # Ant Design Vue 实现
+└── SearchForm.naive.vue        # Naive UI 实现
 ```
 
-- 文件后缀 `.element.ts`、`.ant.ts` 分别表示对应 UI 库的实现；模板组件对应 `.element.vue`、`.ant.vue`。
-- 两份实现的函数名、参数、返回值、取消与异常行为必须一致。
+- 文件后缀 `.element.ts`、`.ant.ts`、`.naive.ts` 分别表示对应 UI 库的实现；模板组件对应 `.element.vue`、`.ant.vue`、`.naive.vue`。
+- 三份实现的函数名、参数、返回值、取消与异常行为必须一致；Naive UI 的原生能力差异不强制逐项对齐。
 - 不提供统一入口组件或函数，不按环境变量在组件内部切换实现。
 - 派生组件允许组合同目录 UI 库对应的基础组件，例如 SearchForm 组合 Form；其余依赖限制不变。
-- 实现文件不引入 UI 库样式，样式由使用方项目统一引入。
+- 实现文件不引入 UI 库样式，样式由使用方项目统一引入；Naive UI 使用 CSS-in-JS，无需额外样式文件。
 
 ## 复制到其他项目
 
 以 `SearchForm` 为例：
 
 1. 先复制 `src/components/Form` 下的 `types.ts` 与目标 UI 库实现，再复制 `src/components/SearchForm` 下的 `types.ts` 与对应实现文件，两个目录保持相邻。
-2. 目标项目安装并注册对应 UI 库，引入对应样式；已安装则跳过。
+2. 目标项目安装并注册对应 UI 库，引入对应样式；Naive UI 使用 CSS-in-JS，无需引入样式文件。
 3. 将文件放入目标项目的组件目录，按目标项目的路径规范调整 `import`。
 4. 不需要复制 `src/main.ts`、`src/stores`、`src/router`，组件实现不依赖它们。
 5. 按目标项目的格式化与命名规范微调后即可直接调用。
@@ -46,7 +47,7 @@ SearchForm/
 ## 新增组件检查清单
 
 1. 使用 PascalCase 目录，类型统一放在 `types.ts`。
-2. 同时提供 `.element.ts` 与 `.ant.ts`（或同名 `.vue`）两份实现，函数签名与返回值一致。
+2. 同时提供 `.element.ts`、`.ant.ts` 与 `.naive.ts`（或同名 `.vue`）三份实现，函数签名与返回值一致。
 3. 实现文件只依赖对应 UI 库、同目录类型文件与原生 API；派生组件可组合对应 UI 库的基础组件（如 SearchForm 组合 Form），其余项目内模块不得引用。
-4. 在 `src/views/DemoView.vue` 或对应专题展示页补充示例，同一页面分别验证两套实现。
+4. 在 `src/views/DemoView.vue` 或对应专题展示页补充示例，同一页面分别验证三套实现。
 5. 在本目录新增 `<组件>.md`，按用途、参数、事件、返回值与复制步骤组织；表格类组件的列表与树形写在同一份文档中。

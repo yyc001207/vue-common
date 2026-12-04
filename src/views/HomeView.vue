@@ -15,7 +15,7 @@ import { homeFeatures as features } from './homeFeatures'
       <p class="hero__tag">Vue 3 + TypeScript + Vite</p>
       <h1 class="hero__title">vue-common</h1>
       <p class="hero__desc">
-        存放常用组件与工具方法的工程，同一功能分别用 Element Plus 与 Ant Design Vue 实现一遍，复制对应文件即可迁移到其他项目。
+        存放常用组件与工具方法的工程，同一功能分别用 Element Plus、Ant Design Vue 与 Naive UI 实现一遍，复制对应文件即可迁移到其他项目。
       </p>
       <div class="hero__actions">
         <RouterLink class="link-button link-button--primary" to="/demo">查看弹框抽屉</RouterLink>
@@ -37,7 +37,7 @@ import { homeFeatures as features } from './homeFeatures'
       <pre class="code"><code>pnpm install
 pnpm dev</code></pre>
       <p class="muted">
-        演示页同时注册 Element Plus 与 Ant Design Vue，两套组件实现可在同一页面分别调用。
+        演示页同时注册 Element Plus、Ant Design Vue 与 Naive UI，三套组件实现可在同一页面分别调用。
       </p>
     </section>
   </div>

@@ -41,7 +41,7 @@ const isFill = computed(() => route.meta.fill === true)
         </RouterLink>
       </nav>
 
-      <span class="app-badge">双 UI 演示</span>
+      <span class="app-badge">三 UI 演示</span>
     </header>
 
     <main class="app-main" :class="{ 'app-main--wide': isWide }">
@@ -50,7 +50,7 @@ const isFill = computed(() => route.meta.fill === true)
 
     <footer class="app-footer">
       <span>Vue 3 常用组件与工具方法集合</span>
-      <span>演示已同时安装：Element Plus / Ant Design Vue</span>
+      <span>演示已同时安装：Element Plus / Ant Design Vue / Naive UI</span>
     </footer>
   </div>
 </template>

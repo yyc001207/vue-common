@@ -8,17 +8,18 @@
 <script setup lang="ts">
 defineProps<{
   /** 当前选中的组件库 */
-  modelValue: 'element' | 'ant'
+  modelValue: 'element' | 'ant' | 'naive'
 }>()
 
 const emit = defineEmits<{
-  'update:modelValue': [value: 'element' | 'ant']
+  'update:modelValue': [value: 'element' | 'ant' | 'naive']
 }>()
 
 /** 可切换的组件库 */
-const options: { label: string; value: 'element' | 'ant' }[] = [
+const options: { label: string; value: 'element' | 'ant' | 'naive' }[] = [
   { label: 'Element Plus', value: 'element' },
   { label: 'Ant Design Vue', value: 'ant' },
+  { label: 'Naive UI', value: 'naive' },
 ]
 </script>
 

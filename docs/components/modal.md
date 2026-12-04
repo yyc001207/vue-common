@@ -1,9 +1,10 @@
 # Modal 弹框
 
-函数式弹框，调用 `openModal(options)` 后在 body 中自动创建弹框，关闭后自动卸载，无需在模板中声明组件。函数名、参数、返回值与异常行为在 Element Plus 与 Ant Design Vue 两份实现中保持一致。
+函数式弹框，调用 `openModal(options)` 后在 body 中自动创建弹框，关闭后自动卸载，无需在模板中声明组件。函数名、参数、返回值与异常行为在 Element Plus、Ant Design Vue 与 Naive UI 三份实现中保持一致。
 
 - Element Plus 实现：[Modal.element.ts](../../src/components/Modal/Modal.element.ts)，基于 `ElDialog`
 - Ant Design Vue 实现：[Modal.ant.ts](../../src/components/Modal/Modal.ant.ts)，基于 Ant Design Vue 的 `Modal`
+- Naive UI 实现：[Modal.naive.ts](../../src/components/Modal/Modal.naive.ts)，基于 `NModal` 的 card 预设
 - 共享类型：[types.ts](../../src/components/Modal/types.ts)
 
 ## 返回值
@@ -56,7 +57,7 @@ Promise 行为：
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | text | string | - | 按钮文案，同时作为列表 key，需保持唯一 |
-| type | default \| primary \| danger | default | 按钮类型，两套实现分别映射到组件库对应样式 |
+| type | default \| primary \| danger | default | 按钮类型，三套实现分别映射到组件库对应样式 |
 | disabled | boolean | false | 是否禁用 |
 | onClick | (actions) => void | - | 点击回调，可复用 confirm、cancel 与 confirmLoading |
 
@@ -184,18 +185,20 @@ handle.cancel()
 
 ## 与组件库 props 对应
 
-| 本组件 | Element Plus | Ant Design Vue |
-| --- | --- | --- |
-| title | title | title |
-| width | width | width |
-| centered | center | centered |
-| mask | modal | mask |
-| maskClosable | closeOnClickModal | maskClosable |
-| closeOnEsc | closeOnPressEscape | keyboard |
-| showClose | showClose | closable |
-| className | class | wrapClassName |
-| footer | footer 插槽 | footer 插槽 |
+| 本组件 | Element Plus | Ant Design Vue | Naive UI |
+| --- | --- | --- | --- |
+| title | title | title | title（card 预设） |
+| width | width | width | style width |
+| centered | center | centered | 默认居中；false 时顶部对齐 |
+| mask | modal | mask | showMask |
+| maskClosable | closeOnClickModal | maskClosable | maskClosable |
+| closeOnEsc | closeOnPressEscape | keyboard | closeOnEsc |
+| showClose | showClose | closable | closable |
+| className | class | wrapClassName | class |
+| footer | footer 插槽 | footer 插槽 | footer 插槽 |
+
+Naive UI 的弹框默认垂直居中，`centered` 为 false 时实现通过顶部对齐模拟常见弹框位置；该差异属于组件库原生行为，不做进一步对齐。
 
 ## 复制到其他项目
 
-从 `src/components/Modal` 复制 `types.ts` 与目标 UI 库对应的一个实现文件，按目标项目路径调整 `import` 即可；无需复制 `src/main.ts`、`src/views` 或演示页面。
+从 `src/components/Modal` 复制 `types.ts` 与目标 UI 库对应的一个实现文件，按目标项目路径调整 `import` 即可；无需复制 `src/main.ts`、`src/views` 或演示页面。Naive UI 实现还依赖 `naive-ui` 提供的 `NConfigProvider`，目标项目已安装 `naive-ui` 即可。

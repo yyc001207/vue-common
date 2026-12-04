@@ -9,13 +9,15 @@
 import { ref } from 'vue'
 import FormAnt from '../components/Form/Form.ant.vue'
 import FormElement from '../components/Form/Form.element.vue'
+import FormNaive from '../components/Form/Form.naive.vue'
 import type { FormField, FormFieldOption, FormValues } from '../components/Form/types'
 import { formFields as baseFields, formInitialValues } from './demo/formConfig'
 import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 import UploadFieldAnt from './demo/UploadField.ant.vue'
 import UploadFieldElement from './demo/UploadField.element.vue'
+import UploadFieldNaive from './demo/UploadField.naive.vue'
 
-type DemoUi = 'element' | 'ant'
+type DemoUi = 'element' | 'ant' | 'naive'
 
 const activeUi = ref<DemoUi>('element')
 const columnCount = ref(2)
@@ -114,10 +116,13 @@ const fields: FormField[] = baseFields.map((field) => {
 
 const elementValues = ref<FormValues>({ ...formInitialValues })
 const antValues = ref<FormValues>({ ...formInitialValues })
+const naiveValues = ref<FormValues>({ ...formInitialValues })
 const elementFormRef = ref<InstanceType<typeof FormElement> | null>(null)
 const antFormRef = ref<InstanceType<typeof FormAnt> | null>(null)
+const naiveFormRef = ref<InstanceType<typeof FormNaive> | null>(null)
 const elementResult = ref('尚未提交')
 const antResult = ref('尚未提交')
+const naiveResult = ref('尚未提交')
 
 /**
  * 将表单值格式化为展示文本。
@@ -159,6 +164,20 @@ function handleAntReset() {
   antResult.value = '已重置为初始值'
 }
 
+/** 校验并提交 Naive UI 表单 */
+async function handleNaiveSubmit() {
+  const valid = await naiveFormRef.value?.validate()
+  naiveResult.value = valid
+    ? `校验通过\n${formatValues(naiveValues.value)}`
+    : '校验未通过，请检查表单提示'
+}
+
+/** 重置 Naive UI 表单 */
+function handleNaiveReset() {
+  naiveFormRef.value?.reset()
+  naiveResult.value = '已重置为初始值'
+}
+
 /**
  * 读取原生输入框的值，供字段插槽使用。
  *
@@ -187,7 +206,7 @@ function attachmentNames(value: unknown): string[] {
     <header class="demo-head">
       <h1>配置式表单</h1>
       <p class="muted">
-        同一份字段配置通过标签切换查看两套实现，异步选项与附件插槽均可直接操作。
+        同一份字段配置通过标签切换查看三套实现，异步选项与附件插槽均可直接操作。
       </p>
     </header>
 
@@ -294,7 +313,7 @@ function attachmentNames(value: unknown): string[] {
         <pre class="code">{{ elementResult }}</pre>
       </article>
 
-      <article v-else class="card demo-card">
+      <article v-else-if="activeUi === 'ant'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
@@ -333,6 +352,47 @@ function attachmentNames(value: unknown): string[] {
           <button type="button" class="link-button" @click="handleAntReset">重置</button>
         </div>
         <pre class="code">{{ antResult }}</pre>
+      </article>
+
+      <article v-else class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Naive UI</h2>
+        </header>
+        <p class="demo-desc">
+          基于 NForm 与 NGrid 实现，字段配置、异步选项与联动逻辑与其他两套保持一致；日期与时间控件通过格式化值回写字符串，标签宽度使用 Naive UI 原生 auto 适配。
+        </p>
+        <FormNaive
+          ref="naiveFormRef"
+          v-model="naiveValues"
+          :fields="fields"
+          :column-count="columnCount"
+          :row-gap="rowGap"
+          :label-position="labelPosition"
+        >
+          <template #field-employeeNo="{ value, disabled, setValue }">
+            <input
+              class="slot-input"
+              :value="value"
+              :disabled="disabled"
+              placeholder="通过字段插槽渲染"
+              @input="setValue(inputValue($event))"
+            />
+          </template>
+          <template #field-attachments="{ value, disabled, setValue }">
+            <UploadFieldNaive
+              :model-value="attachmentNames(value)"
+              :disabled="disabled"
+              @update:model-value="setValue"
+            />
+          </template>
+        </FormNaive>
+        <div class="row">
+          <button type="button" class="link-button link-button--primary" @click="handleNaiveSubmit">
+            校验并提交
+          </button>
+          <button type="button" class="link-button" @click="handleNaiveReset">重置</button>
+        </div>
+        <pre class="code">{{ naiveResult }}</pre>
       </article>
     </section>
   </div>

@@ -1,13 +1,13 @@
 # vue-common
 
-基于 Vue 3 + TypeScript + Vite 8 的常用组件与工具方法仓库。同一个功能分别用 Element Plus 与 Ant Design Vue 各实现一遍，两份实现互不依赖，复制对应文件即可迁移到其他项目。工程内已接入 Vue Router、Pinia、VueUse 等常用生态库。
+基于 Vue 3 + TypeScript + Vite 8 的常用组件与工具方法仓库。同一个功能分别用 Element Plus、Ant Design Vue 与 Naive UI 各实现一遍，三份实现互不依赖，复制对应文件即可迁移到其他项目。工程内已接入 Vue Router、Pinia、VueUse 等常用生态库。
 
 ## 能力
 
-- 双库独立实现：每个组件或方法提供 `.element.*` 与 `.ant.*` 两份实现，不做统一入口封装。
+- 三库独立实现：每个组件或方法提供 `.element.*`、`.ant.*` 与 `.naive.*` 三份实现，不做统一入口封装。
 - 复制即用：实现文件只依赖对应 UI 库与同目录类型文件，不依赖全局注入、路径别名或项目状态。
-- 调用式组件示例：`Modal` 基于 `ElDialog` / Ant Design Vue `Modal` 实现函数式弹框，支持 Promise 异步关闭、表单校验、异步删除加载与手动关闭。
-- 函数式抽屉：`Drawer` 基于 `ElDrawer` / Ant Design Vue `Drawer` 实现函数式抽屉，支持四个弹出方向、尺寸配置、异步 loading、Promise 关闭与自定义底部；抽屉空间较大，适合承载表格、详情等较多展示内容或表单。
+- 调用式组件示例：`Modal` 基于 `ElDialog` / Ant Design Vue `Modal` / Naive UI `NModal` 实现函数式弹框，支持 Promise 异步关闭、表单校验、异步删除加载与手动关闭。
+- 函数式抽屉：`Drawer` 基于 `ElDrawer` / Ant Design Vue `Drawer` / Naive UI `NDrawer` 实现函数式抽屉，支持四个弹出方向、尺寸配置、异步 loading、Promise 关闭与自定义底部；抽屉空间较大，适合承载表格、详情等较多展示内容或表单。
 - 表单提交弹框：`FormModal` 基于 `Modal` 与 `Form` 派生，调用 `openFormModal` 即可打开配置式表单弹框，提交时自动校验，异步提交期间按钮 loading，成功后关闭并返回提交数据，底部内置重置按钮，点击遮罩默认不关闭。
 - 表单提交抽屉：`FormDrawer` 基于 `Drawer` 与 `Form` 派生，字段配置、校验与提交流程与 `FormModal` 一致，适合字段较多、需要保留页面上下文的编辑场景。
 - 搜索表单：`SearchForm` 基于 `Form` 派生，只补充搜索/重置按钮与 `search` / `reset` 事件，字段配置、异步选项与布局直接复用 `Form`。
@@ -27,6 +27,7 @@
 | Pinia | 4.1.0 | 全局状态管理 |
 | Element Plus | 2.14.9 | UI 组件库之一，默认用于演示 |
 | Ant Design Vue | 4.2.6 | UI 组件库之一，与 Element Plus 同时在演示页使用 |
+| Naive UI | 2.45.3 | UI 组件库之一，CSS-in-JS，与另外两个库同时在演示页使用 |
 | VueUse | 15.1.0 | 常用组合式函数 |
 | lodash-es | 4.18.1 | 函数工具（防抖、节流、深拷贝等） |
 | dayjs | 1.11.23 | 日期解析与格式化 |
@@ -58,7 +59,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus 与 Ant Design Vue：`src/main.ts` 引入两套样式并注册两个库，`DemoView` 并排演示 Modal / Drawer（文本、异步删除、嵌入表格与配置式表单）两套实现，`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 通过标签切换演示对应组件的两套实现，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus、Ant Design Vue 与 Naive UI：`src/main.ts` 引入 Element Plus 与 Ant Design Vue 的样式并注册这两个库，通过 `NConfigProvider` 提供 Naive UI 中文语言包，`DemoView` 并排演示 Modal / Drawer（文本、异步删除、嵌入表格与配置式表单）三套实现，`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 通过标签切换演示对应组件的三套实现，不需要环境变量切换。
 
 ## 目录结构
 
@@ -83,31 +84,38 @@ vue-common/
 │   │   ├── Modal/             # 函数式弹框
 │   │   │   ├── types.ts
 │   │   │   ├── Modal.element.ts
-│   │   │   └── Modal.ant.ts
+│   │   │   ├── Modal.ant.ts
+│   │   │   └── Modal.naive.ts
 │   │   ├── FormModal/         # 基于 Modal 与 Form 的表单提交弹框
 │   │   │   ├── types.ts
 │   │   │   ├── FormModal.element.ts
-│   │   │   └── FormModal.ant.ts
+│   │   │   ├── FormModal.ant.ts
+│   │   │   └── FormModal.naive.ts
 │   │   ├── Drawer/            # 函数式抽屉
 │   │   │   ├── types.ts
 │   │   │   ├── Drawer.element.ts
-│   │   │   └── Drawer.ant.ts
+│   │   │   ├── Drawer.ant.ts
+│   │   │   └── Drawer.naive.ts
 │   │   ├── FormDrawer/        # 基于 Drawer 与 Form 的表单提交抽屉
 │   │   │   ├── types.ts
 │   │   │   ├── FormDrawer.element.ts
-│   │   │   └── FormDrawer.ant.ts
+│   │   │   ├── FormDrawer.ant.ts
+│   │   │   └── FormDrawer.naive.ts
 │   │   ├── SearchForm/        # 基于 Form 派生的搜索表单
 │   │   │   ├── types.ts
 │   │   │   ├── SearchForm.element.vue
-│   │   │   └── SearchForm.ant.vue
+│   │   │   ├── SearchForm.ant.vue
+│   │   │   └── SearchForm.naive.vue
 │   │   ├── Form/              # 配置式可编辑表单
 │   │   │   ├── types.ts
 │   │   │   ├── Form.element.vue
-│   │   │   └── Form.ant.vue
+│   │   │   ├── Form.ant.vue
+│   │   │   └── Form.naive.vue
 │   │   ├── QueryTable/        # 搜索 + 工具栏 + 表格 + 分页 + 树形模式
 │   │   │   ├── types.ts
 │   │   │   ├── QueryTable.element.vue
-│   │   │   └── QueryTable.ant.vue
+│   │   │   ├── QueryTable.ant.vue
+│   │   │   └── QueryTable.naive.vue
 │   ├── assets/                # 参与构建的资源（需 import 引入）
 │   ├── router/
 │   │   └── index.ts           # 路由表
@@ -127,6 +135,10 @@ vue-common/
 │   │   │   ├── userTableData.ts    # 嵌入表格演示数据
 │   │   │   ├── UserTable.element.vue # ElTable 嵌入表格示例
 │   │   │   ├── UserTable.ant.vue   # Ant Table 嵌入表格示例
+│   │   │   ├── UserTable.naive.vue # NDataTable 嵌入表格示例
+│   │   │   ├── UploadField.element.vue # ElUpload 字段插槽示例
+│   │   │   ├── UploadField.ant.vue # Ant Upload 字段插槽示例
+│   │   │   ├── UploadField.naive.vue # NUpload 字段插槽示例
 │   │   │   ├── UiLibraryTabs.vue   # 专题页组件库标签切换
 │   │   │   └── UserForm.vue        # 弹框内嵌表单示例
 │   │   ├── HomeView.vue
@@ -159,19 +171,19 @@ vue-common/
 4. 复制 `FormDrawer` 时需同时复制 `Drawer` 与 `Form` 目录，表单抽屉分别复用两者。
 5. 复制 `SearchForm` 时，先复制 `src/components/Form` 下的类型与目标 UI 库实现，再复制 `src/components/SearchForm` 下的类型与对应实现，两个目录保持相邻。
 6. 复制 `QueryTable` 时需同时复制 `QueryTable`、`SearchForm` 与 `Form` 三个目录，搜索区与字段渲染分别复用后两者。
-7. 目标项目安装并注册对应 UI 库，引入对应样式。
+7. 目标项目安装并注册对应 UI 库，引入对应样式；Naive UI 使用 CSS-in-JS，无需引入样式文件。
 8. 放入目标项目组件目录，调整 `import` 路径即可调用。
 
 组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[Drawer](./docs/components/drawer.md)、[FormModal](./docs/components/form-modal.md)、[FormDrawer](./docs/components/form-drawer.md)、[SearchForm](./docs/components/search-form.md)、[Form](./docs/components/form.md) 与 [QueryTable](./docs/components/query-table.md)。
 
 ## 开发约定
 
-- 新增组件必须在同一目录提供 `.element.ts` 与 `.ant.ts` 两份独立实现，函数签名、返回值与行为保持一致。
-- 禁止为两份实现再包一层统一入口；实现文件不得引用 store、环境变量、路径别名或其他组件，派生组件（如 SearchForm 组合 Form）除外。
-- UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*`、`src/views/demo/**/*.element.vue`、`src/views/demo/**/*.ant.vue` 与 `src/main.ts` 中直接导入。
-- 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入。
+- 新增组件必须在同一目录提供 `.element.ts`、`.ant.ts` 与 `.naive.ts` 三份独立实现，函数签名、返回值与行为保持一致；Naive UI 的原生能力差异允许保留。
+- 禁止为三份实现再包一层统一入口；实现文件不得引用 store、环境变量、路径别名或其他组件，派生组件（如 SearchForm 组合 Form）除外。
+- UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*`、`src/components/**/*.naive.*`、`src/views/demo/**/*.element.vue`、`src/views/demo/**/*.ant.vue`、`src/views/demo/**/*.naive.vue` 与 `src/main.ts` 中直接导入。
+- 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入；Naive UI 使用 CSS-in-JS。
 - 通用方法放在 `src/utils`，跨组件状态放在 `src/stores`，可复用组合式函数放在 `src/composables`。
-- 新增组件后必须在演示页同时验证两套实现，并保证 `pnpm build` 通过。
+- 新增组件后必须在演示页同时验证三套实现，并保证 `pnpm build` 通过。
 
 完整的编码规范、依赖约束与 Git 提交规则见 [AGENTS.md](./AGENTS.md)。
 

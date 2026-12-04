@@ -9,6 +9,7 @@
 import { ref } from 'vue'
 import SearchFormAnt from '../components/SearchForm/SearchForm.ant.vue'
 import SearchFormElement from '../components/SearchForm/SearchForm.element.vue'
+import SearchFormNaive from '../components/SearchForm/SearchForm.naive.vue'
 import type {
   SearchField,
   SearchFieldOption,
@@ -20,7 +21,7 @@ import {
 } from './demo/searchFormConfig'
 import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 
-type DemoUi = 'element' | 'ant'
+type DemoUi = 'element' | 'ant' | 'naive'
 
 const activeUi = ref<DemoUi>('element')
 const columns = ref(3)
@@ -56,8 +57,10 @@ const fields: SearchField[] = searchFormFields.map((field) =>
 
 const elementValues = ref<SearchFormValues>({ status: 'enabled' })
 const antValues = ref<SearchFormValues>({ status: 'enabled' })
+const naiveValues = ref<SearchFormValues>({ status: 'enabled' })
 const elementResult = ref('尚未搜索')
 const antResult = ref('尚未搜索')
+const naiveResult = ref('尚未搜索')
 
 /**
  * 将搜索条件格式化为展示文本。
@@ -95,6 +98,16 @@ function handleElementReset() {
 function handleAntReset() {
   antResult.value = '已重置'
 }
+
+/** 记录 Naive UI 表单的搜索条件 */
+function handleNaiveSearch(values: SearchFormValues) {
+  naiveResult.value = formatResult(values)
+}
+
+/** Naive UI 表单重置后的提示 */
+function handleNaiveReset() {
+  naiveResult.value = '已重置'
+}
 </script>
 
 <template>
@@ -102,7 +115,7 @@ function handleAntReset() {
     <header class="demo-head">
       <h1>搜索表单</h1>
       <p class="muted">
-        搜索表单基于 Form 派生，只补充搜索/重置按钮与事件；同一份字段配置通过标签切换查看两套实现，覆盖输入、数字、文本域、下拉、日期与日期范围，客户所属行业为异步选项（600ms），请求由页面统一发起。
+        搜索表单基于 Form 派生，只补充搜索/重置按钮与事件；同一份字段配置通过标签切换查看三套实现，覆盖输入、数字、文本域、下拉、日期与日期范围，客户所属行业为异步选项（600ms），请求由页面统一发起。
       </p>
     </header>
 
@@ -111,7 +124,7 @@ function handleAntReset() {
     <section class="card demo-toolbar">
       <div class="demo-toolbar__info">
         <h2 class="card__title">每行列数</h2>
-        <p class="muted">columns 控制每行字段数量，两套实现共用同一个值。</p>
+        <p class="muted">columns 控制每行字段数量，三套实现共用同一个值。</p>
       </div>
       <div class="row">
         <button
@@ -142,7 +155,7 @@ function handleAntReset() {
         <pre class="code">{{ elementResult }}</pre>
       </article>
 
-      <article v-else class="card demo-card">
+      <article v-else-if="activeUi === 'ant'" class="card demo-card">
         <header class="demo-card__head">
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
@@ -154,6 +167,20 @@ function handleAntReset() {
           @reset="handleAntReset"
         />
         <pre class="code">{{ antResult }}</pre>
+      </article>
+
+      <article v-else class="card demo-card">
+        <header class="demo-card__head">
+          <h2 class="card__title">Naive UI</h2>
+        </header>
+        <SearchFormNaive
+          v-model="naiveValues"
+          :fields="fields"
+          :columns="columns"
+          @search="handleNaiveSearch"
+          @reset="handleNaiveReset"
+        />
+        <pre class="code">{{ naiveResult }}</pre>
       </article>
     </section>
   </div>

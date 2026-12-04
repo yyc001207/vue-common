@@ -13,8 +13,8 @@ export interface HomeFeature {
 /** 首页能力介绍配置 */
 export const homeFeatures: HomeFeature[] = [
   {
-    title: '双库独立实现',
-    description: '每个组件或调用式方法分别提供 .element.ts 与 .ant.ts 两份实现，互不依赖，不做统一入口封装。',
+    title: '三库独立实现',
+    description: '每个组件或调用式方法分别提供 .element.ts、.ant.ts 与 .naive.ts 三份实现，互不依赖，不做统一入口封装。',
   },
   {
     title: '复制即用',
@@ -22,7 +22,7 @@ export const homeFeatures: HomeFeature[] = [
   },
   {
     title: '完整 Vue 生态',
-    description: '演示工程同时安装 Element Plus 与 Ant Design Vue，并接入 Vue Router、Pinia 与 VueUse。',
+    description: '演示工程同时安装 Element Plus、Ant Design Vue 与 Naive UI，并接入 Vue Router、Pinia 与 VueUse。',
   },
   {
     title: '文档与规范',

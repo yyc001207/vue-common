@@ -4,6 +4,7 @@
 
 - Element Plus 实现：[FormModal.element.ts](../../src/components/FormModal/FormModal.element.ts)（组合 [Modal.element.ts](../../src/components/Modal/Modal.element.ts) 与 [Form.element.vue](../../src/components/Form/Form.element.vue)）
 - Ant Design Vue 实现：[FormModal.ant.ts](../../src/components/FormModal/FormModal.ant.ts)（组合 [Modal.ant.ts](../../src/components/Modal/Modal.ant.ts) 与 [Form.ant.vue](../../src/components/Form/Form.ant.vue)）
+- Naive UI 实现：[FormModal.naive.ts](../../src/components/FormModal/FormModal.naive.ts)（组合 [Modal.naive.ts](../../src/components/Modal/Modal.naive.ts) 与 [Form.naive.vue](../../src/components/Form/Form.naive.vue)）
 - 共享类型：[types.ts](../../src/components/FormModal/types.ts)（复用 Form 的 `FormField` 与 `FormValues`，返回值复用 Modal 的 `ModalHandle`）
 
 ## 返回值

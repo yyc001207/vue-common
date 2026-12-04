@@ -8,6 +8,7 @@
 
 - Element Plus 实现：[QueryTable.element.vue](../../src/components/QueryTable/QueryTable.element.vue)
 - Ant Design Vue 实现：[QueryTable.ant.vue](../../src/components/QueryTable/QueryTable.ant.vue)
+- Naive UI 实现：[QueryTable.naive.vue](../../src/components/QueryTable/QueryTable.naive.vue)
 - 共享类型：[types.ts](../../src/components/QueryTable/types.ts)
 
 ## 参数
@@ -55,7 +56,7 @@
 
 ## 单元格插槽
 
-列内容通过动态插槽自定义，插槽名为 `cell-列key`，作用域参数为 `{ row, index }`；未提供插槽时按 `dataIndex` 输出文本。单元格内容统一由插槽维护，不提供 render 配置。
+列内容通过动态插槽自定义，插槽名为 `cell-列key`，作用域参数为 `{ row, index }`；未提供插槽时按 `dataIndex` 输出文本。单元格内容统一由插槽维护，不提供 render 配置。Naive UI 的 `NDataTable` 本身只能用 render 渲染单元格，`QueryTable.naive.vue` 已在内部把 render 转发到同名插槽，对外 API 与另外两套完全一致。
 
 ```vue
 <QueryTable :columns="columns" :query="fetchUsers">
@@ -91,7 +92,7 @@ const columns: QueryTableColumn[] = [
 </QueryTable>
 ```
 
-Element Plus 使用 `ElButton link`（危险操作用 `type="danger" link`），Ant Design Vue 使用 `Button type="link"`；也可以像演示页一样使用普通按钮并自行设置样式。
+Element Plus 使用 `ElButton link`（危险操作用 `type="danger" link`），Ant Design Vue 使用 `Button type="link"`，Naive UI 使用 `NButton text`（危险操作用 `type="error" text`）；也可以像演示页一样使用普通按钮并自行设置样式。
 
 ## 工具栏
 
@@ -249,7 +250,7 @@ function handleSelectionChange(rows: User[]) {
 </template>
 ```
 
-Ant Design Vue 版本只需要把导入路径换成 `QueryTable.ant.vue`，其余参数、事件、插槽与暴露方法完全一致。
+Ant Design Vue 版本只需要把导入路径换成 `QueryTable.ant.vue`，Naive UI 版本换成 `QueryTable.naive.vue`，其余参数、事件、插槽与暴露方法完全一致。
 
 ## 树形模式
 
@@ -277,7 +278,7 @@ async function queryTree() {
 </template>
 ```
 
-Ant Design Vue 版本只需要替换导入路径；异步数据加载完成后，组件会自动按 `defaultExpandAll` 同步展开状态。树形模式下搜索区、工具栏、单元格插槽、加载与空状态等能力与普通表格一致，演示页同时展示了按条件过滤树并保留祖先节点的用法。
+Ant Design Vue 版本只需要替换导入路径；异步数据加载完成后，组件会自动按 `defaultExpandAll` 同步展开状态。Naive UI 版本同样受控维护 `expanded-row-keys`，刷新或搜索后重新展开。树形模式下搜索区、工具栏、单元格插槽、加载与空状态等能力与普通表格一致，演示页同时展示了按条件过滤树并保留祖先节点的用法。
 
 ## 交互与状态说明
 
@@ -305,5 +306,5 @@ Ant Design Vue 版本只需要替换导入路径；异步数据加载完成后�
 1. 复制 `src/components/QueryTable` 下的 `types.ts` 与目标 UI 库对应的实现文件。
 2. 复制 `src/components/Form` 下的 `types.ts` 与同 UI 库对应的实现文件。
 3. 复制 `src/components/SearchForm` 下的 `types.ts` 与同 UI 库对应的实现文件，保持三个目录的相对位置不变。
-4. 目标项目安装并注册对应 UI 库并引入样式。
-4. 按目标项目路径调整 `import`，组件不依赖本工程的 store、路由或路径别名。
+4. 目标项目安装并注册对应 UI 库并引入样式；Naive UI 使用 CSS-in-JS，无需引入样式文件。
+5. 按目标项目路径调整 `import`，组件不依赖本工程的 store、路由或路径别名。

@@ -1,9 +1,10 @@
 # SearchForm 搜索表单
 
-搜索表单由 [Form](./form.md) 派生：字段渲染、栅格布局、校验、异步选项与字段联动全部复用 Form，只额外提供搜索/重置按钮与 `search` / `reset` 事件。两套实现分别组合对应 UI 库的 Form 实现，不再重复实现控件。
+搜索表单由 [Form](./form.md) 派生：字段渲染、栅格布局、校验、异步选项与字段联动全部复用 Form，只额外提供搜索/重置按钮与 `search` / `reset` 事件。三份实现分别组合对应 UI 库的 Form 实现，不再重复实现控件。
 
 - Element Plus 实现：[SearchForm.element.vue](../../src/components/SearchForm/SearchForm.element.vue)（组合 [Form.element.vue](../../src/components/Form/Form.element.vue)）
 - Ant Design Vue 实现：[SearchForm.ant.vue](../../src/components/SearchForm/SearchForm.ant.vue)（组合 [Form.ant.vue](../../src/components/Form/Form.ant.vue)）
+- Naive UI 实现：[SearchForm.naive.vue](../../src/components/SearchForm/SearchForm.naive.vue)（组合 [Form.naive.vue](../../src/components/Form/Form.naive.vue)）
 - 共享类型：[types.ts](../../src/components/SearchForm/types.ts)（复用 Form 的字段与值类型）
 
 ## 参数
@@ -25,23 +26,23 @@
 
 ## 字段类型
 
-| type | Element Plus 控件 | Ant Design Vue 控件 | 值类型 |
-| --- | --- | --- | --- |
-| input | ElInput | Input | string |
-| textarea | ElInput type="textarea" | Textarea | string |
-| number | ElInputNumber | InputNumber | number |
-| switch | ElSwitch | Switch | boolean |
-| select | ElSelect | Select | string |
-| radio | ElRadioGroup | RadioGroup | string |
-| checkbox | ElCheckboxGroup | CheckboxGroup | string[] |
-| date | ElDatePicker | DatePicker | string，格式 YYYY-MM-DD |
-| dateRange | ElDatePicker type="daterange" | RangePicker | string[]，格式 YYYY-MM-DD |
-| datetime | ElDatePicker type="datetime" | DatePicker show-time | string，格式 YYYY-MM-DD HH:mm:ss |
-| time | ElTimePicker | TimePicker | string，格式 HH:mm:ss |
-| cascader | ElCascader | Cascader | string[]，各级 value 组成的路径 |
-| treeSelect | ElTreeSelect | TreeSelect | string |
-| slider | ElSlider | Slider | number |
-| rate | ElRate | Rate | number |
+| type | Element Plus 控件 | Ant Design Vue 控件 | Naive UI 控件 | 值类型 |
+| --- | --- | --- | --- | --- |
+| input | ElInput | Input | NInput | string |
+| textarea | ElInput type="textarea" | Textarea | NInput type="textarea" | string |
+| number | ElInputNumber | InputNumber | NInputNumber | number |
+| switch | ElSwitch | Switch | NSwitch | boolean |
+| select | ElSelect | Select | NSelect | string |
+| radio | ElRadioGroup | RadioGroup | NRadioGroup | string |
+| checkbox | ElCheckboxGroup | CheckboxGroup | NCheckboxGroup | string[] |
+| date | ElDatePicker | DatePicker | NDatePicker | string，格式 YYYY-MM-DD |
+| dateRange | ElDatePicker type="daterange" | RangePicker | NDatePicker type="daterange" | string[]，格式 YYYY-MM-DD |
+| datetime | ElDatePicker type="datetime" | DatePicker show-time | NDatePicker type="datetime" | string，格式 YYYY-MM-DD HH:mm:ss |
+| time | ElTimePicker | TimePicker | NTimePicker | string，格式 HH:mm:ss |
+| cascader | ElCascader | Cascader | NCascader | string[]，各级 value 组成的路径 |
+| treeSelect | ElTreeSelect | TreeSelect | NTreeSelect | string |
+| slider | ElSlider | Slider | NSlider | number |
+| rate | ElRate | Rate | NRate | number |
 
 ## 事件
 
@@ -115,8 +116,8 @@ SearchField 复用 Form 的 `loadOptions`、`reloadOn`、`onOptionsLoaded`，加
 ## 复制到其他项目
 
 1. 先复制 `src/components/Form` 下的 `types.ts` 与目标 UI 库实现，例如 `Form.element.vue`。
-2. 再复制 `src/components/SearchForm` 下的 `types.ts` 与对应的 `SearchForm.element.vue`。
+2. 再复制 `src/components/SearchForm` 下的 `types.ts` 与对应的 `SearchForm.element.vue`；Naive UI 复制 `Form.naive.vue` 与 `SearchForm.naive.vue`。
 3. 保持 `SearchForm` 中 `../Form/...` 的相对路径不变，两个目录相邻放置。
-4. 目标项目安装并注册对应 UI 库、引入样式即可，组件不依赖 store、路由或本工程的路径别名。
+4. 目标项目安装并注册对应 UI 库、引入样式即可，组件不依赖 store、路由或本工程的路径别名；Naive UI 无需引入样式文件。
 
 `QueryTable` 的搜索区直接复用 SearchForm，复制表格时需同时复制 `SearchForm` 与 `Form` 两个目录。
