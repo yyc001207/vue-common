@@ -26,9 +26,9 @@ Promise 行为：
 - 关闭按钮、点击遮罩、按 ESC：reject `ModalCancelError`，`reason` 为 `close`。
 - `onConfirm` 抛错：弹框保持打开，加载状态结束，并触发 `onError`。
 
-## props
+## 参数
 
-| props | 类型 | 默认值 | 说明 |
+| 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | title | string | - | 弹框标题 |
 | content | string \| VNode | - | 基础内容：文本或 VNode |
