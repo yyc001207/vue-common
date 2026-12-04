@@ -105,7 +105,8 @@ const naiveColumns = computed<DataTableColumns<Row>>(() => {
     columns.push({
       key: column.key,
       title: column.title,
-      width: column.width,
+      // Naive UI 的 col 只认 width，minWidth 在自动布局下不生效，这里用 minWidth 兜底
+      width: column.width ?? column.minWidth,
       minWidth: column.minWidth,
       align: column.align,
       fixed: column.fixed,
@@ -125,6 +126,23 @@ const naiveColumns = computed<DataTableColumns<Row>>(() => {
     })
   })
   return columns
+})
+
+/**
+ * 计算表格横向滚动宽度。
+ * Naive UI 未设置 scroll-x 时不会出现横向滚动条，窄容器内会强行压缩列宽；
+ * 按列宽与最小宽度累加后交给 scroll-x，容器足够宽时表格仍会占满 100%。
+ */
+const tableScrollX = computed(() => {
+  const width = props.columns.reduce((total, column) => {
+    if (typeof column.width === 'number') return total + column.width
+    if (typeof column.width === 'string') {
+      const parsed = Number.parseFloat(column.width)
+      return total + (Number.isNaN(parsed) ? 120 : parsed)
+    }
+    return total + (column.minWidth ?? 120)
+  }, props.selectable ? 40 : 0)
+  return width
 })
 
 let queryTimer: ReturnType<typeof setTimeout> | null = null
@@ -524,6 +542,7 @@ defineExpose<QueryTableExpose>({
         :loading="loading"
         :bordered="border"
         :flex-height="fitHeight"
+        :scroll-x="tableScrollX"
         :checked-row-keys="selectable ? selectedKeys : undefined"
         @update:checked-row-keys="(keys, rows) => handleCheckedRowKeysChange(keys, rows)"
         @update:expanded-row-keys="(keys) => handleExpandedRowKeysChange(keys)"
