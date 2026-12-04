@@ -6,7 +6,7 @@
  * @Description:
 -->
 <script setup lang="ts">
-import { homeFeatures as features } from './homeFeatures'
+import { homeFeatures as features } from './config/homeFeatures'
 </script>
 
 <template>
