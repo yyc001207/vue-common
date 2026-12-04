@@ -1,3 +1,10 @@
+<!--
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-03 16:53:56
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+-->
 <script setup lang="ts">
 import { ElTable, ElTableColumn } from 'element-plus'
 import type { DemoUserRow } from './userTableData'

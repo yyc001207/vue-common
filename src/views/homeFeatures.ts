@@ -1,3 +1,10 @@
+/*
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-02 15:09:32
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+ */
 export interface HomeFeature {
   title: string
   description: string

@@ -1,3 +1,10 @@
+<!--
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-03 15:46:26
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+-->
 <script setup lang="ts">
 import { ElButton, ElUpload } from 'element-plus'
 import type { UploadFiles, UploadRequestOptions, UploadUserFile } from 'element-plus'

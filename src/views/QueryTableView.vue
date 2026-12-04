@@ -1,3 +1,10 @@
+<!--
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-02 15:43:37
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+-->
 <script setup lang="ts">
 import { ref } from 'vue'
 import QueryTableAnt from '../components/QueryTable/QueryTable.ant.vue'

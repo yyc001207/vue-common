@@ -1,3 +1,10 @@
+<!--
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-01 18:10:56
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:48:59
+ * @Description:
+-->
 <script setup lang="ts">
 import { reactive } from 'vue'
 import { openDrawer as openDrawerAnt } from '../components/Drawer/Drawer.ant'
@@ -84,18 +91,12 @@ function openDrawerFor<T = unknown>(ui: DemoUi, options: DrawerOptions<T>): Draw
 }
 
 /** 根据 UI 库选择对应的 openFormModal 实现 */
-function openFormModalFor<T = unknown>(
-  ui: DemoUi,
-  options: FormModalOptions<T>,
-): FormModalHandle<T> {
+function openFormModalFor<T = unknown>(ui: DemoUi, options: FormModalOptions<T>): FormModalHandle<T> {
   return ui === 'ant' ? openFormModalAnt(options) : openFormModalElement(options)
 }
 
 /** 根据 UI 库选择对应的 openFormDrawer 实现 */
-function openFormDrawerFor<T = unknown>(
-  ui: DemoUi,
-  options: FormDrawerOptions<T>,
-): FormDrawerHandle<T> {
+function openFormDrawerFor<T = unknown>(ui: DemoUi, options: FormDrawerOptions<T>): FormDrawerHandle<T> {
   return ui === 'ant' ? openFormDrawerAnt(options) : openFormDrawerElement(options)
 }
 
@@ -143,9 +144,10 @@ async function handleDeleteModal(ui: DemoUi) {
       title: '删除确认',
       content: '删除后不可恢复，确定继续吗？',
       confirmText: '删除',
-      onConfirm: () => new Promise<void>((resolve) => {
-        setTimeout(resolve, 800)
-      }),
+      onConfirm: () =>
+        new Promise<void>(resolve => {
+          setTimeout(resolve, 800)
+        }),
     })
     results[ui].delete = '删除成功'
   } catch (error) {
@@ -197,9 +199,9 @@ async function handleConfigFormModal(ui: DemoUi) {
       title: '新建用户',
       fields: configFormFields,
       initialValues: configFormInitialValues,
-      onSubmit: async (values) => {
+      onSubmit: async values => {
         // 模拟提交接口，完成后关闭弹框并把表单数据返回给调用方
-        await new Promise<void>((resolve) => {
+        await new Promise<void>(resolve => {
           setTimeout(resolve, 800)
         })
         return values
@@ -207,7 +209,7 @@ async function handleConfigFormModal(ui: DemoUi) {
       onInvalid: () => {
         results[ui].configForm = '校验未通过，请检查表单提示'
       },
-      onError: (error) => {
+      onError: error => {
         results[ui].configForm = error instanceof Error ? error.message : '提交失败'
       },
     })
@@ -225,9 +227,9 @@ async function handleConfigFormDrawer(ui: DemoUi) {
       title: '新建用户',
       fields: configFormFields,
       initialValues: configFormInitialValues,
-      onSubmit: async (values) => {
+      onSubmit: async values => {
         // 模拟提交接口，完成后关闭抽屉并把表单数据返回给调用方
-        await new Promise<void>((resolve) => {
+        await new Promise<void>(resolve => {
           setTimeout(resolve, 800)
         })
         return values
@@ -235,7 +237,7 @@ async function handleConfigFormDrawer(ui: DemoUi) {
       onInvalid: () => {
         drawerResults[ui].configForm = '校验未通过，请检查表单提示'
       },
-      onError: (error) => {
+      onError: error => {
         drawerResults[ui].configForm = error instanceof Error ? error.message : '提交失败'
       },
     })
@@ -251,7 +253,8 @@ async function handleConfigFormDrawer(ui: DemoUi) {
     <header class="demo-head">
       <h1>弹框抽屉</h1>
       <p class="muted">
-        Modal 与 Drawer 的 Element Plus / Ant Design Vue 两套实现并排展示，每个场景的弹框与抽屉入口放在一起；抽屉空间更大，适合承载表格等较多内容或表单，表单类默认点击遮罩不关闭。
+        Modal 与 Drawer 的 Element Plus / Ant Design Vue
+        两套实现并排展示，每个场景的弹框与抽屉入口放在一起；抽屉空间更大，适合承载表格等较多内容或表单，表单类默认点击遮罩不关闭。
       </p>
     </header>
 
@@ -265,12 +268,8 @@ async function handleConfigFormDrawer(ui: DemoUi) {
           <h3 class="demo-block__title">文本提示</h3>
           <p class="card__desc">openModal / openDrawer 的调用方式一致，确认 resolve，取消或关闭 reject，可直接对比两种容器的交互差异。</p>
           <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleTextModal(panel.ui)">
-              打开文本弹框
-            </button>
-            <button type="button" class="link-button link-button--primary" @click="handleTextDrawer(panel.ui)">
-              打开文本抽屉
-            </button>
+            <button type="button" class="link-button link-button--primary" @click="handleTextModal(panel.ui)">打开文本弹框</button>
+            <button type="button" class="link-button link-button--primary" @click="handleTextDrawer(panel.ui)">打开文本抽屉</button>
           </div>
           <p class="demo-result" :title="results[panel.ui].text">弹框：{{ results[panel.ui].text }}</p>
           <p class="demo-result" :title="drawerResults[panel.ui].text">抽屉：{{ drawerResults[panel.ui].text }}</p>
@@ -278,11 +277,11 @@ async function handleConfigFormDrawer(ui: DemoUi) {
 
         <div class="demo-block">
           <h3 class="demo-block__title">删除确认（异步）</h3>
-          <p class="card__desc">删除属于轻量确认，使用弹框而非抽屉；onConfirm 返回 800ms 异步任务，完成前确认按钮保持 loading，成功后关闭并 resolve。</p>
+          <p class="card__desc">
+            删除属于轻量确认，使用弹框而非抽屉；onConfirm 返回 800ms 异步任务，完成前确认按钮保持 loading，成功后关闭并 resolve。
+          </p>
           <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleDeleteModal(panel.ui)">
-              打开删除弹框
-            </button>
+            <button type="button" class="link-button link-button--primary" @click="handleDeleteModal(panel.ui)">打开删除弹框</button>
           </div>
           <p class="demo-result" :title="results[panel.ui].delete">弹框：{{ results[panel.ui].delete }}</p>
         </div>
@@ -291,12 +290,8 @@ async function handleConfigFormDrawer(ui: DemoUi) {
           <h3 class="demo-block__title">嵌入表格</h3>
           <p class="card__desc">contentComponent 传入表格组件并通过 contentProps 传数据；弹框与抽屉共用同一份表格，抽屉容量更大，适合展示更多列。</p>
           <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleTableModal(panel.ui)">
-              打开表格弹框
-            </button>
-            <button type="button" class="link-button link-button--primary" @click="handleTableDrawer(panel.ui)">
-              打开表格抽屉
-            </button>
+            <button type="button" class="link-button link-button--primary" @click="handleTableModal(panel.ui)">打开表格弹框</button>
+            <button type="button" class="link-button link-button--primary" @click="handleTableDrawer(panel.ui)">打开表格抽屉</button>
           </div>
           <p class="demo-result" :title="results[panel.ui].table">弹框：{{ results[panel.ui].table }}</p>
           <p class="demo-result" :title="drawerResults[panel.ui].table">抽屉：{{ drawerResults[panel.ui].table }}</p>
@@ -306,12 +301,8 @@ async function handleConfigFormDrawer(ui: DemoUi) {
           <h3 class="demo-block__title">配置式表单</h3>
           <p class="card__desc">openFormModal / openFormDrawer 自动校验、提交 loading 与重置；表单类点击遮罩默认不关闭，避免误触丢失输入。</p>
           <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleConfigFormModal(panel.ui)">
-              打开表单弹框
-            </button>
-            <button type="button" class="link-button link-button--primary" @click="handleConfigFormDrawer(panel.ui)">
-              打开表单抽屉
-            </button>
+            <button type="button" class="link-button link-button--primary" @click="handleConfigFormModal(panel.ui)">打开表单弹框</button>
+            <button type="button" class="link-button link-button--primary" @click="handleConfigFormDrawer(panel.ui)">打开表单抽屉</button>
           </div>
           <p class="demo-result" :title="results[panel.ui].configForm">弹框：{{ results[panel.ui].configForm }}</p>
           <p class="demo-result" :title="drawerResults[panel.ui].configForm">抽屉：{{ drawerResults[panel.ui].configForm }}</p>

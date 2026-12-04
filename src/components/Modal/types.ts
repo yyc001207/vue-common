@@ -1,3 +1,10 @@
+/*
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-02 10:44:02
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+ */
 import type { Component, Ref, VNode } from 'vue'
 
 /**

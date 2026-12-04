@@ -1,3 +1,10 @@
+/*
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-03 11:26:40
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+ */
 /** 配置式表单支持的字段类型 */
 export type FormFieldType =
   | 'input'

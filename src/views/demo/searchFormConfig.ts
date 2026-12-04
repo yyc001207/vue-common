@@ -1,3 +1,10 @@
+/*
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-02 15:09:31
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+ */
 import type { SearchField } from '../../components/SearchForm/types'
 
 /** 搜索表单展示页的字段配置 */

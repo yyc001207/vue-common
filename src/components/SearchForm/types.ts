@@ -1,3 +1,10 @@
+/*
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-02 11:37:34
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+ */
 import type { FormField, FormFieldOption, FormValue, FormValues } from '../Form/types'
 
 /** 搜索字段类型，直接复用 Form 的字段类型 */

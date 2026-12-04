@@ -1,3 +1,10 @@
+/*
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-03 16:47:18
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+ */
 import { ElButton, ElDrawer } from 'element-plus'
 import { createVNode, h, nextTick, ref, render } from 'vue'
 import type { VNode } from 'vue'

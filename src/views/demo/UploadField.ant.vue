@@ -1,3 +1,10 @@
+<!--
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-03 15:46:32
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+-->
 <script setup lang="ts">
 import { Button, Upload } from 'ant-design-vue'
 import type { UploadChangeParam, UploadFile, UploadProps } from 'ant-design-vue'

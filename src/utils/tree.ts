@@ -1,3 +1,10 @@
+/*
+ * @Author: Lumine-YC yyc_it@foxmail.com
+ * @Date: 2026-12-02 16:56:36
+ * @LastEditors: Lumine-YC yyc_it@foxmail.com
+ * @LastEditTime: 2026-12-04 10:50:50
+ * @Description:
+ */
 /** 树节点：在原数据基础上追加 children 字段 */
 export type TreeNode<T> = T & { children?: TreeNode<T>[] }
 
