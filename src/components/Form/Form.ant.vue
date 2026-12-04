@@ -369,6 +369,21 @@ function suggestionOptions(field: FormField) {
 }
 
 /**
+ * 自动填入候选过滤：按输入内容匹配选项标签。
+ * Ant Design Vue 的 AutoComplete 需要显式传入 filterOption 才会过滤。
+ *
+ * @param inputValue 当前输入内容
+ * @param option 候选选项
+ * @returns 是否展示该候选
+ */
+function filterAutoCompleteOption(inputValue: string, option?: { label?: unknown }): boolean {
+  const keyword = inputValue.trim().toLowerCase()
+  if (!keyword) return true
+  const label = typeof option?.label === 'string' ? option.label : String(option?.label ?? '')
+  return label.toLowerCase().includes(keyword)
+}
+
+/**
  * 生成穿梭框的数据源，key 与 title 分别对应选项的 value 与 label。
  *
  * @param field 字段配置
@@ -583,6 +598,7 @@ defineExpose({ validate, reset, clearValidate })
               v-else-if="field.type === 'autocomplete'"
               :value="stringValue(field)"
               :options="suggestionOptions(field)"
+              :filter-option="filterAutoCompleteOption"
               :placeholder="placeholder(field)"
               :disabled="isFieldDisabled(field)"
               allow-clear
