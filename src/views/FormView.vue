@@ -15,12 +15,12 @@ import {
   departmentOptions,
   provinceCityMap,
   provinceOptions,
-} from './demo/businessData'
-import { formFields as baseFields, formInitialValues } from './demo/formConfig'
-import UiLibraryTabs from './demo/UiLibraryTabs.vue'
-import UploadFieldAnt from './demo/UploadField.ant.vue'
-import UploadFieldElement from './demo/UploadField.element.vue'
-import UploadFieldNaive from './demo/UploadField.naive.vue'
+} from './config/businessData'
+import { formFields as baseFields, formInitialValues } from './config/formConfig'
+import UiLibraryTabs from './components/UiLibraryTabs.vue'
+import UploadFieldAnt from './components/UploadField.ant.vue'
+import UploadFieldElement from './components/UploadField.element.vue'
+import UploadFieldNaive from './components/UploadField.naive.vue'
 
 type DemoUi = 'element' | 'ant' | 'naive'
 

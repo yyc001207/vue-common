@@ -15,12 +15,12 @@ import type {
   SearchFieldOption,
   SearchFormValues,
 } from '../components/SearchForm/types'
-import { industryOptions } from './demo/businessData'
+import { industryOptions } from './config/businessData'
 import {
   searchFormColumnOptions as columnOptions,
   searchFormFields,
-} from './demo/searchFormConfig'
-import UiLibraryTabs from './demo/UiLibraryTabs.vue'
+} from './config/searchFormConfig'
+import UiLibraryTabs from './components/UiLibraryTabs.vue'
 
 type DemoUi = 'element' | 'ant' | 'naive'
 

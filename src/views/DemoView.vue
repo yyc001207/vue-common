@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import { reactive } from 'vue'
+import type { Component } from 'vue'
 import { openDrawer as openDrawerAnt } from '../components/Drawer/Drawer.ant'
 import { openDrawer as openDrawerElement } from '../components/Drawer/Drawer.element'
 import { openDrawer as openDrawerNaive } from '../components/Drawer/Drawer.naive'
@@ -26,10 +27,14 @@ import { openModal as openModalElement } from '../components/Modal/Modal.element
 import { openModal as openModalNaive } from '../components/Modal/Modal.naive'
 import { ModalCancelError } from '../components/Modal/types'
 import type { ModalHandle, ModalOptions } from '../components/Modal/types'
-import { demoCustomers, departmentOptions } from './demo/businessData'
-import CustomerTableAnt from './demo/CustomerTable.ant.vue'
-import CustomerTableElement from './demo/CustomerTable.element.vue'
-import CustomerTableNaive from './demo/CustomerTable.naive.vue'
+import QueryTableAnt from '../components/QueryTable/QueryTable.ant.vue'
+import QueryTableElement from '../components/QueryTable/QueryTable.element.vue'
+import QueryTableNaive from '../components/QueryTable/QueryTable.naive.vue'
+import { departmentOptions } from './config/businessData'
+import {
+  modalCustomerColumns,
+  queryDemoCustomers,
+} from './config/queryTableConfig'
 
 type DemoUi = 'element' | 'ant' | 'naive'
 
@@ -104,14 +109,25 @@ function openFormDrawerFor<T = unknown>(ui: DemoUi, options: FormDrawerOptions<T
 }
 
 /**
- * 根据 UI 库选择嵌入的客户表格组件。
+ * 根据 UI 库选择内嵌的查询表格组件。
+ * QueryTable 是泛型组件，插槽类型比 ModalOptions 的 Component 更具体，这里统一声明为 Component。
  *
  * @param ui 当前实现
- * @returns 对应 UI 库的表格组件
+ * @returns 对应 UI 库的 QueryTable 实现
  */
-function customerTableFor(ui: DemoUi) {
-  if (ui === 'naive') return CustomerTableNaive
-  return ui === 'ant' ? CustomerTableAnt : CustomerTableElement
+function queryTableFor(ui: DemoUi): Component {
+  if (ui === 'naive') return QueryTableNaive as Component
+  return ui === 'ant' ? (QueryTableAnt as Component) : (QueryTableElement as Component)
+}
+
+/** 弹框与抽屉内嵌表格共用的 props，只保留表格区域 */
+const embeddedTableProps = {
+  columns: modalCustomerColumns,
+  query: queryDemoCustomers,
+  showSearch: false,
+  showPagination: false,
+  pageSize: 5,
+  border: true,
 }
 
 /** 将弹框或抽屉的取消、关闭异常转换为页面提示文案 */
@@ -171,15 +187,15 @@ async function handleDeleteModal(ui: DemoUi) {
   }
 }
 
-/** 打开客户列表弹框，contentComponent 传入对应 UI 库的表格组件 */
+/** 打开客户列表弹框，内嵌 QueryTable，只保留表格区域 */
 async function handleTableModal(ui: DemoUi) {
   results[ui].table = '等待操作'
   try {
     await openFor(ui, {
       title: '客户列表',
       width: 880,
-      contentComponent: customerTableFor(ui),
-      contentProps: { rows: demoCustomers },
+      contentComponent: queryTableFor(ui),
+      contentProps: embeddedTableProps,
       confirmText: '关闭',
       showCancel: false,
     })
@@ -189,15 +205,15 @@ async function handleTableModal(ui: DemoUi) {
   }
 }
 
-/** 打开客户列表抽屉，与弹框共用同一份客户数据，可用空间更大 */
+/** 打开客户列表抽屉，同样内嵌 QueryTable，可用空间更大 */
 async function handleTableDrawer(ui: DemoUi) {
   drawerResults[ui].table = '等待操作'
   try {
     await openDrawerFor(ui, {
       title: '客户列表',
       size: 880,
-      contentComponent: customerTableFor(ui),
-      contentProps: { rows: demoCustomers },
+      contentComponent: queryTableFor(ui),
+      contentProps: embeddedTableProps,
       confirmText: '关闭',
       showCancel: false,
     })
@@ -269,7 +285,7 @@ async function handleConfigFormDrawer(ui: DemoUi) {
     <header class="demo-head">
       <h1>弹框抽屉</h1>
       <p class="muted">
-        同一组客户业务场景分别用三套 UI 实现；弹框适合轻量确认，抽屉空间更大，表单类默认点击遮罩不关闭。
+        同一组客户业务场景分别用三套 UI 实现；客户列表直接复用 QueryTable，关闭搜索、工具栏与分页，只保留表格区域；表单类默认点击遮罩不关闭。
       </p>
     </header>
 

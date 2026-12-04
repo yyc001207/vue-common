@@ -15,8 +15,8 @@ import {
   queryDemoCustomers,
   queryTableColumns,
   queryTableFields,
-} from './demo/queryTableConfig'
-import UiLibraryTabs from './demo/UiLibraryTabs.vue'
+} from './config/queryTableConfig'
+import UiLibraryTabs from './components/UiLibraryTabs.vue'
 
 type DemoUi = 'element' | 'ant' | 'naive'
 

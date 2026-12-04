@@ -18,10 +18,10 @@ import type {
 import type { SearchFormValues } from '../components/SearchForm/types'
 import { dfsTree, listToTree, treeToList } from '../utils/tree'
 import type { TreeNode } from '../utils/tree'
-import { departmentRows } from './demo/businessData'
-import type { DemoDepartment } from './demo/businessData'
-import { treeSearchFields, treeTableColumns } from './demo/treeTableConfig'
-import UiLibraryTabs from './demo/UiLibraryTabs.vue'
+import { departmentRows } from './config/businessData'
+import type { DemoDepartment } from './config/businessData'
+import { treeSearchFields, treeTableColumns } from './config/treeTableConfig'
+import UiLibraryTabs from './components/UiLibraryTabs.vue'
 
 type DemoUi = 'element' | 'ant' | 'naive'
 

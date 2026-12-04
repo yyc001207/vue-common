@@ -123,7 +123,7 @@ try {
 ```ts
 import { ref } from 'vue'
 import { openModal } from '@/components/Modal/Modal.element'
-import UserForm from '@/views/demo/UserForm.vue'
+import UserForm from '@/views/components/UserForm.vue'
 
 const formRef = ref<{
   validate: () => Promise<{ name: string; department: string }>

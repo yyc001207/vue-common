@@ -86,7 +86,7 @@ SearchForm/
 ### naive-ui
 
 - 装载：`src/main.ts` 通过 `NConfigProvider` 提供 `zhCN` 语言包与 `dateZhCN` 日期语言包，组件使用局部导入，不依赖全局注册。
-- 直接导入 `naive-ui` 的位置仅限：`src/components/**/*.naive.*`、`src/views/demo/**/*.naive.vue` 与 `src/main.ts`。
+- 直接导入 `naive-ui` 的位置仅限：`src/components/**/*.naive.*`、`src/views/components/**/*.naive.vue` 与 `src/main.ts`。
 - Naive UI 为 CSS-in-JS，无需引入样式文件；函数式弹框与抽屉内部同样包裹 `NConfigProvider`，保证脱离主应用渲染时日期控件仍使用中文语言包。
 - 表格单元格使用 Naive UI 的 `render` 能力实现，但在 `QueryTable.naive.vue` 内部统一转发到父组件的 `cell-列key` 插槽，对外仍保持插槽 API。
 
@@ -156,7 +156,7 @@ SearchForm/
 | --- | --- | --- |
 | element-plus | `src/components/**/*.element.*`、`src/main.ts` | 页面、store、router、utils、composables 及其他组件 |
 | ant-design-vue | `src/components/**/*.ant.*`、`src/main.ts` | 页面、store、router、utils、composables 及其他组件 |
-| naive-ui | `src/components/**/*.naive.*`、`src/views/demo/**/*.naive.vue`、`src/main.ts` | 页面、store、router、utils、composables 及其他组件 |
+| naive-ui | `src/components/**/*.naive.*`、`src/views/components/**/*.naive.vue`、`src/main.ts` | 页面、store、router、utils、composables 及其他组件 |
 | lodash-es、dayjs | `src/utils/**` | 页面、组件、store、router、composables |
 | vue-router | `src/router/**`、`src/App.vue`、`src/views/**` | store、utils |
 | pinia | `src/stores/**`、页面与组件通过 `useXxxStore()` 使用 | utils、组件实现文件 |

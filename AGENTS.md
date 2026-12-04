@@ -54,7 +54,7 @@
 - 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入；本工程在 `src/main.ts` 中引入 Element Plus 与 Ant Design Vue 样式，Naive UI 使用 CSS-in-JS 无需额外样式文件。
 - UI 库直接导入只允许出现在以下位置：
   - `src/components/**/*.element.*`、`src/components/**/*.ant.*`、`src/components/**/*.naive.*`；
-  - `src/views/demo/**/*.element.vue`、`src/views/demo/**/*.ant.vue`、`src/views/demo/**/*.naive.vue`（仅用于多库演示，不作为可移植组件）；
+  - `src/views/components/**/*.element.vue`、`src/views/components/**/*.ant.vue`、`src/views/components/**/*.naive.vue`（仅用于多库演示，不作为可移植组件）；
   - `src/main.ts`（仅用于演示工程同时注册多个 UI 库）。
 - 页面、store、router、utils、composables 禁止导入 `element-plus`、`ant-design-vue`、`naive-ui`。
 - 新增组件必须补齐三套实现，在 `src/views/DemoView.vue` 或对应专题展示页（如 `SearchFormView.vue`）同一页面分别演示，并在 `docs/components/` 下新增或更新对应组件文档，记录参数、返回值与复制步骤。

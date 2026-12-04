@@ -59,7 +59,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus、Ant Design Vue 与 Naive UI：`src/main.ts` 引入 Element Plus 与 Ant Design Vue 的样式并注册这两个库，通过 `NConfigProvider` 提供 Naive UI 中文语言包，`DemoView` 并排演示 Modal / Drawer（合同提醒、删除客户、客户列表与新建客户）三套实现，`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 通过标签切换演示对应组件的三套实现，不需要环境变量切换。各演示页共用 `src/views/demo/businessData.ts` 中的客户、部门与选项数据，呈现同一套客户管理系统的业务场景。
+演示工程同时安装并注册 Element Plus、Ant Design Vue 与 Naive UI：`src/main.ts` 引入 Element Plus 与 Ant Design Vue 的样式并注册这两个库，通过 `NConfigProvider` 提供 Naive UI 中文语言包，`DemoView` 并排演示 Modal / Drawer（合同提醒、删除客户、客户列表与新建客户）三套实现，`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 通过标签切换演示对应组件的三套实现，不需要环境变量切换。各演示页共用 `src/views/config/businessData.ts` 中的客户、部门与选项数据，呈现同一套客户管理系统的业务场景。
 
 ## 目录结构
 
@@ -127,20 +127,18 @@ vue-common/
 │   │   ├── lodash.ts          # debounce / throttle / cloneDeep
 │   │   └── tree.ts            # listToTree / treeToList / dfsTree
 │   ├── views/                 # 页面组件
-│   │   ├── demo/
-│   │   │   ├── businessData.ts     # 客户管理系统的共享业务数据与选项
-│   │   │   ├── queryTableConfig.ts # 客户表格的字段、列与模拟查询
-│   │   │   ├── treeTableConfig.ts  # 组织架构搜索与列配置
-│   │   │   ├── searchFormConfig.ts # 客户搜索表单配置
-│   │   │   ├── formConfig.ts       # 客户配置式表单配置
-│   │   │   ├── CustomerTable.element.vue # ElTable 客户列表示例
-│   │   │   ├── CustomerTable.ant.vue   # Ant Table 客户列表示例
-│   │   │   ├── CustomerTable.naive.vue # NDataTable 客户列表示例
+│   │   ├── components/        # 演示用组件（不作为可移植组件）
 │   │   │   ├── UploadField.element.vue # ElUpload 字段插槽示例
 │   │   │   ├── UploadField.ant.vue # Ant Upload 字段插槽示例
 │   │   │   ├── UploadField.naive.vue # NUpload 字段插槽示例
 │   │   │   ├── UiLibraryTabs.vue   # 专题页组件库标签切换
 │   │   │   └── UserForm.vue        # 弹框内嵌表单示例
+│   │   ├── config/            # 演示配置与共享业务数据
+│   │   │   ├── businessData.ts     # 客户管理系统的共享业务数据与选项
+│   │   │   ├── queryTableConfig.ts # 客户表格的字段、列与模拟查询
+│   │   │   ├── treeTableConfig.ts  # 组织架构搜索与列配置
+│   │   │   ├── searchFormConfig.ts # 客户搜索表单配置
+│   │   │   └── formConfig.ts       # 客户配置式表单配置
 │   │   ├── HomeView.vue
 │   │   ├── DemoView.vue
 │   │   ├── SearchFormView.vue      # 搜索表单专题展示页
@@ -180,7 +178,7 @@ vue-common/
 
 - 新增组件必须在同一目录提供 `.element.ts`、`.ant.ts` 与 `.naive.ts` 三份独立实现，函数签名、返回值与行为保持一致；Naive UI 的原生能力差异允许保留。
 - 禁止为三份实现再包一层统一入口；实现文件不得引用 store、环境变量、路径别名或其他组件，派生组件（如 SearchForm 组合 Form）除外。
-- UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*`、`src/components/**/*.naive.*`、`src/views/demo/**/*.element.vue`、`src/views/demo/**/*.ant.vue`、`src/views/demo/**/*.naive.vue` 与 `src/main.ts` 中直接导入。
+- UI 库只能在 `src/components/**/*.element.*`、`src/components/**/*.ant.*`、`src/components/**/*.naive.*`、`src/views/components/**/*.element.vue`、`src/views/components/**/*.ant.vue`、`src/views/components/**/*.naive.vue` 与 `src/main.ts` 中直接导入。
 - 组件实现文件不引入 UI 库样式，样式由使用方项目统一引入；Naive UI 使用 CSS-in-JS。
 - 通用方法放在 `src/utils`，跨组件状态放在 `src/stores`，可复用组合式函数放在 `src/composables`。
 - 新增组件后必须在演示页同时验证三套实现，并保证 `pnpm build` 通过。

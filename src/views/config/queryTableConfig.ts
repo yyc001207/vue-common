@@ -113,6 +113,11 @@ export const queryTableColumns: QueryTableColumn[] = [
   },
 ]
 
+/** 弹框与抽屉内嵌表格使用的列，去掉行内操作列，只保留纯展示字段 */
+export const modalCustomerColumns: QueryTableColumn[] = queryTableColumns.filter(
+  (column) => column.key !== 'operate',
+)
+
 /**
  * 比较两个字段值，数字按大小、其余按中文顺序。
  *
