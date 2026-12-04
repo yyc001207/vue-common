@@ -26,7 +26,7 @@ type DemoUi = 'element' | 'ant' | 'naive'
 
 const activeUi = ref<DemoUi>('element')
 const columnCount = ref(2)
-const rowGap = ref(16)
+const rowGap = ref(24)
 const labelPosition = ref<'left' | 'right' | 'top'>('right')
 
 let departmentOptionsTask: Promise<FormFieldOption[]> | null = null
@@ -265,7 +265,7 @@ function attachmentNames(value: unknown): string[] {
           <h2 class="card__title">Element Plus</h2>
         </header>
         <p class="demo-desc">
-          选择省份后城市选项异步加载并自动选中第一项；企业全称显隐、客户等级禁用、客户编号与合同附件插槽、表单校验均可直接操作；下方继续展示日期时间、时间、级联、树选择、滑块、评分和数字控件。
+          选择省份后城市选项异步加载并自动选中第一项；企业全称显隐、客户等级禁用、客户编号与合同附件插槽、表单校验均可直接操作；关联客户自动填入、协作人提及、可见部门穿梭框与下方日期时间、级联、树选择、滑块、评分等控件一并展示。
         </p>
         <FormElement
           ref="elementFormRef"
@@ -306,7 +306,7 @@ function attachmentNames(value: unknown): string[] {
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
         <p class="demo-desc">
-          与 Element Plus 共用同一份客户表单配置与初始值，异步省份、城市与部门选项只请求一次，校验提示、列数切换与联动行为保持一致。
+          与 Element Plus 共用同一份客户表单配置与初始值，异步省份、城市与部门选项只请求一次，自动填入、提及、穿梭框、校验提示、列数切换与联动行为保持一致。
         </p>
         <FormAnt
           ref="antFormRef"
@@ -347,7 +347,7 @@ function attachmentNames(value: unknown): string[] {
           <h2 class="card__title">Naive UI</h2>
         </header>
         <p class="demo-desc">
-          基于 NForm 与 NGrid 实现，字段配置、异步选项与联动逻辑与其他两套保持一致；日期与时间控件通过格式化值回写字符串，标签宽度使用 Naive UI 原生 auto 适配。
+          基于 NForm 与 NGrid 实现，字段配置、异步选项与联动逻辑与其他两套保持一致；自动填入、提及、穿梭框使用 Naive UI 原生控件，日期与时间控件通过格式化值回写字符串，标签宽度使用 Naive UI 原生 auto 适配。
         </p>
         <FormNaive
           ref="naiveFormRef"

@@ -183,3 +183,15 @@ export const demoCustomers: DemoCustomer[] = customerNames.map((name, index) => 
   amount: 120000 + index * 35000,
   createdAt: `2026-${String((index % 9) + 1).padStart(2, '0')}-${String((index % 27) + 1).padStart(2, '0')} 10:${String(index % 60).padStart(2, '0')}:00`,
 }))
+
+/** 客户名称自动填入选项，与客户列表共用同一份名称 */
+export const customerNameOptions: FormFieldOption[] = customerNames.map((name) => ({
+  label: name,
+  value: name,
+}))
+
+/** 协作人提及选项，复用客户经理名单 */
+export const mentionOptions: FormFieldOption[] = Array.from(new Set(customerOwners)).map((owner) => ({
+  label: owner,
+  value: owner,
+}))

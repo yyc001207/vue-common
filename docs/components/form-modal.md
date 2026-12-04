@@ -33,7 +33,7 @@
 | maskClosable | boolean | false | 点击遮罩是否关闭，表单场景默认不关闭避免误触丢失输入 |
 | closeOnEsc | boolean | true | 按 ESC 是否关闭 |
 | columnCount | number | 1 | 每行展示的字段数，透传给 Form，支持 1-4 |
-| rowGap | number | 16 | 字段行之间的垂直间距，透传给 Form |
+| rowGap | number | 24 | 字段行之间的垂直间距，透传给 Form |
 | labelPosition | left \| right \| top | right | 标签位置，透传给 Form |
 | labelWidth | string | auto | 标签宽度，透传给 Form |
 | disabled | boolean | false | 是否禁用整个表单 |

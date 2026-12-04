@@ -14,7 +14,7 @@
 | fields | SearchField[] | - | 字段配置，直接复用 FormField |
 | modelValue | Record<string, string \| number \| boolean \| string[] \| undefined> | {} | 表单值，支持 v-model |
 | columns | number | 3 | 每行展示的字段数，映射到 Form 的 columnCount，支持 1-4 |
-| rowGap | number | 16 | 字段行之间的上下间距，透传给 Form |
+| rowGap | number | 24 | 字段行之间的上下间距，透传给 Form |
 | labelWidth | string | auto | 标签宽度，透传给 Form |
 | showReset | boolean | true | 是否显示重置按钮 |
 | searchText | string | 搜索 | 搜索按钮文案 |
@@ -43,6 +43,9 @@
 | treeSelect | ElTreeSelect | TreeSelect | NTreeSelect | string |
 | slider | ElSlider | Slider | NSlider | number |
 | rate | ElRate | Rate | NRate | number |
+| autocomplete | ElAutocomplete | AutoComplete | NAutoComplete | string |
+| mention | ElMention | Mentions | NMention | string，包含 @ 的完整文本 |
+| transfer | ElTransfer | Transfer | NTransfer | string[]，选中项的 value 列表 |
 
 ## 事件
 
@@ -55,7 +58,7 @@
 ## 布局与行为
 
 - `columns` 映射为 Form 的 `columnCount`，默认 3，支持 1-4，窄屏自动单列。
-- `rowGap` 透传给 Form，控制字段行之间的上下间距，默认 16px。
+- `rowGap` 透传给 Form，控制字段行之间的上下间距，默认 24px。
 - 搜索按钮位于 Form 的 `footer` 插槽内，使用原生提交按钮，点击按钮与输入框回车都会触发 `search`。
 - 重置调用 Form 的 `reset({})`，清空所有字段与校验状态后再触发 `reset`。
 - 标签宽度、异步选项加载过渡、字段联动与校验提示全部由 Form 负责，SearchForm 不再重复实现。

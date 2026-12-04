@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import {
+  ElAutocomplete,
   ElCascader,
   ElCheckbox,
   ElCheckboxGroup,
@@ -16,6 +17,7 @@ import {
   ElFormItem,
   ElInput,
   ElInputNumber,
+  ElMention,
   ElOption,
   ElRadio,
   ElRadioGroup,
@@ -25,6 +27,7 @@ import {
   ElSlider,
   ElSwitch,
   ElTimePicker,
+  ElTransfer,
   ElTreeSelect,
 } from 'element-plus'
 import type { FormInstance, FormItemRule } from 'element-plus'
@@ -44,7 +47,7 @@ defineOptions({ name: 'FormElement' })
 const props = withDefaults(defineProps<FormProps>(), {
   modelValue: () => ({}),
   columnCount: 1,
-  rowGap: 16,
+  rowGap: 24,
   labelPosition: 'right',
   labelWidth: 'auto',
   disabled: false,
@@ -120,7 +123,11 @@ function isFieldDisabled(field: FormField): boolean {
  * @returns 输入类为「请输入」，其余为「请选择」
  */
 function defaultMessage(field: FormField): string {
-  const textLike = field.type === 'input' || field.type === 'textarea' || field.type === 'number'
+  const textLike = field.type === 'input'
+    || field.type === 'textarea'
+    || field.type === 'number'
+    || field.type === 'autocomplete'
+    || field.type === 'mention'
   return textLike ? `请输入${field.label}` : `请选择${field.label}`
 }
 
@@ -141,7 +148,11 @@ function placeholder(field: FormField): string {
  * @returns 触发时机
  */
 function ruleTrigger(field: FormField): 'blur' | 'change' {
-  const textLike = field.type === 'input' || field.type === 'textarea' || field.type === 'number'
+  const textLike = field.type === 'input'
+    || field.type === 'textarea'
+    || field.type === 'number'
+    || field.type === 'autocomplete'
+    || field.type === 'mention'
   return textLike ? 'blur' : 'change'
 }
 
@@ -328,6 +339,36 @@ function fieldOptions(field: FormField): FormFieldOption[] {
 }
 
 /**
+ * 生成 ElAutocomplete 的候选回调，按输入内容过滤选项。
+ *
+ * @param field 字段配置
+ * @returns fetch-suggestions 回调
+ */
+function autoCompleteFetcher(field: FormField) {
+  return (query: string, callback: (items: Array<{ value: string }>) => void) => {
+    const keyword = query.trim().toLowerCase()
+    const items = fieldOptions(field)
+      .filter((option) => !keyword || option.label.toLowerCase().includes(keyword))
+      .map((option) => ({ value: option.label }))
+    callback(items)
+  }
+}
+
+/**
+ * 生成穿梭框的数据源，key 与 label 分别对应选项的 value 与 label。
+ *
+ * @param field 字段配置
+ * @returns ElTransfer 数据源
+ */
+function transferData(field: FormField) {
+  return fieldOptions(field).map((option) => ({
+    key: option.value,
+    label: option.label,
+    disabled: option.disabled === true,
+  }))
+}
+
+/**
  * 判断字段的异步选项是否正在加载。
  *
  * @param field 字段配置
@@ -359,7 +400,7 @@ function normalizeValue(type: FormFieldType, value: unknown): FormValue {
   if (type === 'number' || type === 'slider' || type === 'rate') {
     return typeof value === 'number' ? value : undefined
   }
-  if (type === 'checkbox' || type === 'dateRange' || type === 'cascader') {
+  if (type === 'checkbox' || type === 'dateRange' || type === 'cascader' || type === 'transfer') {
     return Array.isArray(value)
       ? value.filter((item): item is string => typeof item === 'string')
       : []
@@ -510,6 +551,26 @@ defineExpose({ validate, reset, clearValidate })
               style="width: 100%"
               @update:model-value="setFieldValue(field, $event)"
             />
+            <ElAutocomplete
+              v-else-if="field.type === 'autocomplete'"
+              :model-value="stringValue(field)"
+              :fetch-suggestions="autoCompleteFetcher(field)"
+              :placeholder="placeholder(field)"
+              :disabled="isFieldDisabled(field)"
+              clearable
+              style="width: 100%"
+              @update:model-value="setFieldValue(field, $event)"
+            />
+            <ElMention
+              v-else-if="field.type === 'mention'"
+              :model-value="stringValue(field)"
+              :options="fieldOptions(field)"
+              :placeholder="placeholder(field)"
+              :disabled="isFieldDisabled(field)"
+              clearable
+              style="width: 100%"
+              @update:model-value="setFieldValue(field, $event)"
+            />
             <ElInput
               v-else-if="field.type === 'textarea'"
               type="textarea"
@@ -645,6 +706,16 @@ defineExpose({ validate, reset, clearValidate })
               style="width: 100%"
               @update:model-value="setFieldValue(field, $event)"
             />
+            <ElTransfer
+              v-else-if="field.type === 'transfer'"
+              :model-value="arrayValue(field)"
+              :data="transferData(field)"
+              :titles="['待选', '已选']"
+              filterable
+              :disabled="isFieldDisabled(field)"
+              style="width: 100%"
+              @update:model-value="setFieldValue(field, $event)"
+            />
             <ElSlider
               v-else-if="field.type === 'slider'"
               :model-value="numberValue(field)"
@@ -676,7 +747,7 @@ defineExpose({ validate, reset, clearValidate })
 }
 
 .config-form :deep(.el-form-item) {
-  margin-bottom: calc(var(--config-form-row-gap, 16) * 1px);
+  margin-bottom: calc(var(--config-form-row-gap, 24) * 1px);
 }
 
 .config-form :deep(.el-form-item__label) {

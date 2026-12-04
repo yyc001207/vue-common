@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import {
+  AutoComplete,
   Cascader,
   CheckboxGroup,
   Col,
@@ -14,6 +15,7 @@ import {
   Form,
   Input,
   InputNumber,
+  Mentions,
   Radio,
   RadioGroup,
   RangePicker,
@@ -24,6 +26,7 @@ import {
   Switch,
   Textarea,
   TimePicker,
+  Transfer,
   TreeSelect,
 } from 'ant-design-vue'
 import type { FormInstance, Rule } from 'ant-design-vue/es/form'
@@ -43,7 +46,7 @@ defineOptions({ name: 'FormAnt' })
 const props = withDefaults(defineProps<FormProps>(), {
   modelValue: () => ({}),
   columnCount: 1,
-  rowGap: 16,
+  rowGap: 24,
   labelPosition: 'right',
   labelWidth: 'auto',
   disabled: false,
@@ -141,7 +144,11 @@ function isFieldDisabled(field: FormField): boolean {
  * @returns 输入类为「请输入」，其余为「请选择」
  */
 function defaultMessage(field: FormField): string {
-  const textLike = field.type === 'input' || field.type === 'textarea' || field.type === 'number'
+  const textLike = field.type === 'input'
+    || field.type === 'textarea'
+    || field.type === 'number'
+    || field.type === 'autocomplete'
+    || field.type === 'mention'
   return textLike ? `请输入${field.label}` : `请选择${field.label}`
 }
 
@@ -162,7 +169,11 @@ function placeholder(field: FormField): string {
  * @returns 触发时机
  */
 function ruleTrigger(field: FormField): 'blur' | 'change' {
-  const textLike = field.type === 'input' || field.type === 'textarea' || field.type === 'number'
+  const textLike = field.type === 'input'
+    || field.type === 'textarea'
+    || field.type === 'number'
+    || field.type === 'autocomplete'
+    || field.type === 'mention'
   return textLike ? 'blur' : 'change'
 }
 
@@ -344,6 +355,44 @@ function fieldOptions(field: FormField): FormFieldOption[] {
 }
 
 /**
+ * 生成自动填入与提及控件的选项，只保留控件需要的字段。
+ *
+ * @param field 字段配置
+ * @returns AutoComplete / Mentions 选项
+ */
+function suggestionOptions(field: FormField) {
+  return fieldOptions(field).map((option) => ({
+    label: option.label,
+    value: option.value,
+    disabled: option.disabled === true,
+  }))
+}
+
+/**
+ * 生成穿梭框的数据源，key 与 title 分别对应选项的 value 与 label。
+ *
+ * @param field 字段配置
+ * @returns Transfer 数据源
+ */
+function transferData(field: FormField) {
+  return fieldOptions(field).map((option) => ({
+    key: option.value,
+    title: option.label,
+    disabled: option.disabled === true,
+  }))
+}
+
+/**
+ * 渲染穿梭框列表项文案。
+ *
+ * @param item 穿梭框数据项
+ * @returns 列表项标题
+ */
+function renderTransferItem(item: { title?: string }): string {
+  return item.title ?? ''
+}
+
+/**
  * 判断字段的异步选项是否正在加载。
  *
  * @param field 字段配置
@@ -375,7 +424,7 @@ function normalizeValue(type: FormFieldType, value: unknown): FormValue {
   if (type === 'number' || type === 'slider' || type === 'rate') {
     return typeof value === 'number' ? value : undefined
   }
-  if (type === 'checkbox' || type === 'dateRange' || type === 'cascader') {
+  if (type === 'checkbox' || type === 'dateRange' || type === 'cascader' || type === 'transfer') {
     return Array.isArray(value)
       ? value.filter((item): item is string => typeof item === 'string')
       : []
@@ -530,6 +579,25 @@ defineExpose({ validate, reset, clearValidate })
               style="width: 100%"
               @update:value="setFieldValue(field, $event)"
             />
+            <AutoComplete
+              v-else-if="field.type === 'autocomplete'"
+              :value="stringValue(field)"
+              :options="suggestionOptions(field)"
+              :placeholder="placeholder(field)"
+              :disabled="isFieldDisabled(field)"
+              allow-clear
+              style="width: 100%"
+              @update:value="setFieldValue(field, $event)"
+            />
+            <Mentions
+              v-else-if="field.type === 'mention'"
+              :value="stringValue(field)"
+              :options="suggestionOptions(field)"
+              :placeholder="placeholder(field)"
+              :disabled="isFieldDisabled(field)"
+              style="width: 100%"
+              @update:value="setFieldValue(field, $event)"
+            />
             <Textarea
               v-else-if="field.type === 'textarea'"
               :value="stringValue(field)"
@@ -646,6 +714,17 @@ defineExpose({ validate, reset, clearValidate })
               style="width: 100%"
               @update:value="setFieldValue(field, $event)"
             />
+            <Transfer
+              v-else-if="field.type === 'transfer'"
+              :data-source="transferData(field)"
+              :target-keys="arrayValue(field)"
+              :titles="['待选', '已选']"
+              :render="renderTransferItem"
+              show-search
+              :disabled="isFieldDisabled(field)"
+              style="width: 100%"
+              @update:target-keys="setFieldValue(field, $event)"
+            />
             <Slider
               v-else-if="field.type === 'slider'"
               :value="numberValue(field)"
@@ -677,7 +756,7 @@ defineExpose({ validate, reset, clearValidate })
 }
 
 .config-form :deep(.ant-form-item) {
-  margin-bottom: calc(var(--config-form-row-gap, 16) * 1px);
+  margin-bottom: calc(var(--config-form-row-gap, 24) * 1px);
 }
 
 .config-form--horizontal :deep(.ant-form-item-label) {

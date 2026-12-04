@@ -22,6 +22,9 @@ export type FormFieldType =
   | 'treeSelect'
   | 'slider'
   | 'rate'
+  | 'autocomplete'
+  | 'mention'
+  | 'transfer'
 
 /** 选项，cascader / treeSelect 通过 children 表达层级 */
 export interface FormFieldOption {
@@ -96,7 +99,7 @@ export interface FormField {
   rules?: FormFieldRule[]
   /** UI 库原生校验规则，与内置规则同时生效 */
   nativeRules?: FormNativeRule[]
-  /** 静态选项，select / radio / checkbox / cascader / treeSelect 使用 */
+  /** 静态选项，select / radio / checkbox / cascader / treeSelect / autocomplete / mention / transfer 使用 */
   options?: FormFieldOption[]
   /** 异步加载选项，接收当前表单值，可依赖其他字段；结果会覆盖 options */
   loadOptions?: (values: FormValues) => Promise<FormFieldOption[]>
@@ -115,7 +118,7 @@ export interface FormProps {
   modelValue?: FormValues
   /** 每行展示的字段数，避免与表格列配置 columns 混淆 @default 1 */
   columnCount?: number
-  /** 字段行之间的垂直间距，单位 px @default 16 */
+  /** 字段行之间的垂直间距，单位 px @default 24 */
   rowGap?: number
   /** 标签位置 @default 'right' */
   labelPosition?: 'left' | 'right' | 'top'

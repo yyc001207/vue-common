@@ -27,7 +27,7 @@ export interface SearchFormProps {
   modelValue?: SearchFormValues
   /** 每行展示的字段数，映射到 Form 的 columnCount @default 3 */
   columns?: number
-  /** 字段行之间的垂直间距，透传给 Form @default 16 */
+  /** 字段行之间的垂直间距，透传给 Form @default 24 */
   rowGap?: number
   /** 标签宽度，auto 表示按最长标签自适应 @default auto */
   labelWidth?: string

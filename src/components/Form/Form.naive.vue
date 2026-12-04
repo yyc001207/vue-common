@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import {
+  NAutoComplete,
   NCascader,
   NCheckbox,
   NCheckboxGroup,
@@ -16,6 +17,7 @@ import {
   NGrid,
   NInput,
   NInputNumber,
+  NMention,
   NRadio,
   NRadioGroup,
   NRate,
@@ -23,6 +25,7 @@ import {
   NSlider,
   NSwitch,
   NTimePicker,
+  NTransfer,
   NTreeSelect,
 } from 'naive-ui'
 import type { FormInst, FormItemRule } from 'naive-ui'
@@ -42,7 +45,7 @@ defineOptions({ name: 'FormNaive' })
 const props = withDefaults(defineProps<FormProps>(), {
   modelValue: () => ({}),
   columnCount: 1,
-  rowGap: 16,
+  rowGap: 24,
   labelPosition: 'right',
   labelWidth: 'auto',
   disabled: false,
@@ -128,7 +131,11 @@ function isFieldDisabled(field: FormField): boolean {
  * @returns 输入类为「请输入」，其余为「请选择」
  */
 function defaultMessage(field: FormField): string {
-  const textLike = field.type === 'input' || field.type === 'textarea' || field.type === 'number'
+  const textLike = field.type === 'input'
+    || field.type === 'textarea'
+    || field.type === 'number'
+    || field.type === 'autocomplete'
+    || field.type === 'mention'
   return textLike ? `请输入${field.label}` : `请选择${field.label}`
 }
 
@@ -149,7 +156,11 @@ function placeholder(field: FormField): string {
  * @returns Naive UI 的 trigger 列表
  */
 function ruleTrigger(field: FormField): ('input' | 'blur' | 'change')[] {
-  const textLike = field.type === 'input' || field.type === 'textarea' || field.type === 'number'
+  const textLike = field.type === 'input'
+    || field.type === 'textarea'
+    || field.type === 'number'
+    || field.type === 'autocomplete'
+    || field.type === 'mention'
   return textLike ? ['input', 'blur'] : ['change']
 }
 
@@ -332,6 +343,49 @@ function fieldOptions(field: FormField): FormFieldOption[] {
 }
 
 /**
+ * 生成自动填入与提及控件的选项，只保留控件需要的字段。
+ *
+ * @param field 字段配置
+ * @returns NAutoComplete / NMention 选项
+ */
+function suggestionOptions(field: FormField) {
+  return fieldOptions(field).map((option) => ({
+    label: option.label,
+    value: option.value,
+    disabled: option.disabled === true,
+  }))
+}
+
+/**
+ * 生成自动填入控件的候选选项，按当前输入内容过滤。
+ * Naive UI 的 NAutoComplete 不会自动过滤 options，需要组件自行筛选。
+ *
+ * @param field 字段配置
+ * @returns 过滤后的候选选项
+ */
+function autoCompleteOptions(field: FormField) {
+  const current = values[field.name]
+  const keyword = typeof current === 'string' ? current.trim().toLowerCase() : ''
+  return suggestionOptions(field).filter((option) => (
+    !keyword || option.label.toLowerCase().includes(keyword)
+  ))
+}
+
+/**
+ * 生成穿梭框选项，只保留控件需要的字段。
+ *
+ * @param field 字段配置
+ * @returns NTransfer 选项
+ */
+function transferOptions(field: FormField) {
+  return fieldOptions(field).map((option) => ({
+    label: option.label,
+    value: option.value,
+    disabled: option.disabled === true,
+  }))
+}
+
+/**
  * 判断字段的异步选项是否正在加载。
  *
  * @param field 字段配置
@@ -363,7 +417,7 @@ function normalizeValue(type: FormFieldType, value: unknown): FormValue {
   if (type === 'number' || type === 'slider' || type === 'rate') {
     return typeof value === 'number' ? value : undefined
   }
-  if (type === 'checkbox' || type === 'dateRange' || type === 'cascader') {
+  if (type === 'checkbox' || type === 'dateRange' || type === 'cascader' || type === 'transfer') {
     return Array.isArray(value)
       ? value.filter((item): item is string => typeof item === 'string')
       : []
@@ -432,16 +486,41 @@ function arrayValue(field: FormField): string[] {
   return Array.isArray(value) ? value : []
 }
 
-/** 获取级联值，空数组按未选择处理 */
-function cascaderValue(field: FormField): string[] | null {
-  const value = arrayValue(field)
-  return value.length > 0 ? value : null
-}
-
 /** 获取日期范围值，保证是二元组 */
 function rangeValue(field: FormField): [string, string] | null {
   const value = values[field.name]
   return Array.isArray(value) && value.length === 2 ? [value[0], value[1]] : null
+}
+
+/**
+ * 生成级联控件回显值。Naive UI 的级联选中值是叶子节点，这里取路径的最后一级。
+ *
+ * @param field 字段配置
+ * @returns 叶子节点值
+ */
+function cascaderLeafValue(field: FormField): string | null {
+  const value = arrayValue(field)
+  return value.length > 0 ? value[value.length - 1] : null
+}
+
+/**
+ * 处理级联选中值：把 Naive UI 回传的叶子值还原为完整路径数组。
+ *
+ * @param field 字段配置
+ * @param value 控件回传值
+ * @param optionPath 选中节点路径
+ */
+function handleCascaderUpdate(field: FormField, value: unknown, optionPath?: unknown) {
+  if (Array.isArray(optionPath)) {
+    const path = optionPath
+      .map((item) => (item as { value?: unknown } | null)?.value)
+      .filter((item): item is string => typeof item === 'string')
+    if (path.length > 0) {
+      setFieldValue(field, path)
+      return
+    }
+  }
+  setFieldValue(field, value)
 }
 
 /** 触发原生表单提交，供搜索等场景接收回车 */
@@ -524,6 +603,23 @@ defineExpose({ validate, reset, clearValidate })
             :placeholder="placeholder(field)"
             :disabled="isFieldDisabled(field)"
             clearable
+            @update:value="setFieldValue(field, $event)"
+          />
+          <NAutoComplete
+            v-else-if="field.type === 'autocomplete'"
+            :value="stringValue(field) ?? undefined"
+            :options="autoCompleteOptions(field)"
+            :placeholder="placeholder(field)"
+            :disabled="isFieldDisabled(field)"
+            clearable
+            @update:value="setFieldValue(field, $event)"
+          />
+          <NMention
+            v-else-if="field.type === 'mention'"
+            :value="stringValue(field)"
+            :options="suggestionOptions(field)"
+            :placeholder="placeholder(field)"
+            :disabled="isFieldDisabled(field)"
             @update:value="setFieldValue(field, $event)"
           />
           <NInput
@@ -638,13 +734,14 @@ defineExpose({ validate, reset, clearValidate })
           />
           <NCascader
             v-else-if="field.type === 'cascader'"
-            :value="cascaderValue(field)"
+            :value="cascaderLeafValue(field)"
             :options="fieldOptions(field)"
+            check-strategy="child"
             :placeholder="placeholder(field)"
             :disabled="isFieldDisabled(field)"
             clearable
             style="width: 100%"
-            @update:value="setFieldValue(field, $event)"
+            @update:value="(value, _option, optionPath) => handleCascaderUpdate(field, value, optionPath)"
           />
           <NTreeSelect
             v-else-if="field.type === 'treeSelect'"
@@ -657,6 +754,18 @@ defineExpose({ validate, reset, clearValidate })
             :disabled="isFieldDisabled(field)"
             clearable
             style="width: 100%"
+            @update:value="setFieldValue(field, $event)"
+          />
+          <NTransfer
+            v-else-if="field.type === 'transfer'"
+            :value="arrayValue(field)"
+            :options="transferOptions(field)"
+            source-title="待选"
+            target-title="已选"
+            :show-selected="false"
+            source-filterable
+            target-filterable
+            :disabled="isFieldDisabled(field)"
             @update:value="setFieldValue(field, $event)"
           />
           <NSlider
@@ -694,7 +803,7 @@ defineExpose({ validate, reset, clearValidate })
 
 /* Naive 默认给校验信息预留 24px 高度，这里改为与 rowGap 一致，用预留高度承担行间距 */
 .config-form :deep(.n-form-item-feedback-wrapper) {
-  min-height: calc(var(--config-form-row-gap, 16) * 1px);
+  min-height: calc(var(--config-form-row-gap, 24) * 1px);
 }
 
 .config-form :deep(.n-select) {

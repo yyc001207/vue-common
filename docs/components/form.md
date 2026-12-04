@@ -14,7 +14,7 @@
 | fields | FormField[] | - | 字段配置 |
 | modelValue | Record<string, string \| number \| boolean \| string[] \| undefined> | {} | 表单值，支持 v-model |
 | columnCount | number | 1 | 每行展示的字段数，支持 1-4 |
-| rowGap | number | 16 | 字段行之间的上下间距，单位 px |
+| rowGap | number | 24 | 字段行之间的上下间距，单位 px |
 | labelPosition | left \| right \| top | right | 标签位置，top 对应组件库的垂直布局 |
 | labelWidth | string | auto | 标签宽度，labelPosition 为 left / right 时生效，auto 表示按最长标签自适应 |
 | disabled | boolean | false | 是否禁用整个表单 |
@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | name | string | 是 | 字段名，作为 modelValue 的 key，同一份配置内需唯一 |
 | label | string | 是 | 标签文案 |
-| type | input \| textarea \| number \| switch \| select \| radio \| checkbox \| date \| dateRange \| datetime \| time \| cascader \| treeSelect \| slider \| rate | 是 | 控件类型 |
+| type | input \| textarea \| number \| switch \| select \| radio \| checkbox \| date \| dateRange \| datetime \| time \| cascader \| treeSelect \| slider \| rate \| autocomplete \| mention \| transfer | 是 | 控件类型 |
 | placeholder | string | 否 | 占位提示，未设置时按类型自动生成 |
 | span | number | 否 | 字段占用的栅格数，未设置时按 columnCount 均分，范围 1-24 |
 | min | number | 否 | 最小值，number / slider 使用；slider 默认 0 |
@@ -38,7 +38,7 @@
 | onChange | (value, values) => FormValues \| void | 否 | 字段值变化后触发，返回的对象会合并到表单，用于联动赋值 |
 | rules | FormFieldRule[] | 否 | 内置校验规则 |
 | nativeRules | object[] | 否 | 对应 UI 库的原生规则，与内置规则同时生效 |
-| options | { label: string; value: string; children?: FormFieldOption[]; disabled?: boolean }[] | 否 | 静态选项，select / radio / checkbox / cascader / treeSelect 使用，层级用 children |
+| options | { label: string; value: string; children?: FormFieldOption[]; disabled?: boolean }[] | 否 | 静态选项，select / radio / checkbox / cascader / treeSelect / autocomplete / mention / transfer 使用，层级用 children |
 | loadOptions | (values) => Promise<FormFieldOption[]> | 否 | 异步加载选项，接收当前表单值，结果覆盖 options |
 | reloadOn | string[] | 否 | 依赖的字段名，依赖值变化时重新加载选项 |
 | onOptionsLoaded | (options, values) => FormValues \| void | 否 | 选项加载完成后触发，返回的对象会合并到表单，可用于选中默认项 |
@@ -63,8 +63,13 @@
 | treeSelect | ElTreeSelect | TreeSelect | NTreeSelect | string |
 | slider | ElSlider | Slider | NSlider | number |
 | rate | ElRate | Rate | NRate | number |
+| autocomplete | ElAutocomplete | AutoComplete | NAutoComplete | string |
+| mention | ElMention | Mentions | NMention | string，包含 @ 的完整文本 |
+| transfer | ElTransfer | Transfer | NTransfer | string[]，选中项的 value 列表 |
 
-Naive UI 的日期与时间控件以时间戳为原生值，实现中统一开启 `formatted-value` 并配置 `value-format`，因此对外仍然读写与另外两套一致的字符串。
+Naive UI 的日期与时间控件以时间戳为原生值，实现中统一开启 `formatted-value` 并配置 `value-format`，因此对外仍然读写与另外两套一致的字符串；Naive UI 的自动填入会按当前输入过滤候选，级联选择对外仍保存完整路径数组，内部用叶子节点值回显。
+
+`autocomplete` 与 `mention` 保存的是输入框中的完整文本，`options` 只用于候选提示，不要求最终文本必须存在于选项中；`mention` 默认以 `@` 触发候选列表。`transfer` 的值为选中项 `value` 组成的字符串数组，控件较高，建议配置 `span: 24` 独占一行。Element Plus 的 `ElMention` 需要 `element-plus >= 2.14.0`，低版本项目可改用字段插槽接入自定义提及控件。
 
 ## 校验规则
 

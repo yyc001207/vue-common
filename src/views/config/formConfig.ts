@@ -8,8 +8,10 @@
 import type { FormField, FormValues } from '../../components/Form/types'
 import {
   customerLevelOptions,
+  customerNameOptions,
   customerTypeOptions,
   departmentOptions,
+  mentionOptions,
   regionOptions,
   serviceAreaOptions,
 } from './businessData'
@@ -17,12 +19,14 @@ import {
 /** 客户管理系统的配置式表单初始值 */
 export const formInitialValues: FormValues = {
   name: '',
+  relatedCustomer: '',
   type: 'personal',
   province: '',
   city: '',
   companyName: '',
   level: '',
   department: '',
+  collaborators: '请 @王芳 协助对接',
   keyAccount: true,
   signDate: '',
   customerNo: '',
@@ -31,6 +35,7 @@ export const formInitialValues: FormValues = {
   remindTime: '',
   serviceArea: [],
   region: '',
+  visibleDepartments: ['研发中心'],
   satisfaction: 60,
   score: 4,
   budget: 50,
@@ -43,6 +48,13 @@ export const formFields: FormField[] = [
     label: '客户名称',
     type: 'input',
     rules: [{ required: true }, { min: 2 }, { max: 30 }],
+  },
+  {
+    name: 'relatedCustomer',
+    label: '关联客户',
+    type: 'autocomplete',
+    options: customerNameOptions,
+    placeholder: '输入关键词带出客户名称',
   },
   {
     name: 'type',
@@ -92,6 +104,13 @@ export const formFields: FormField[] = [
     type: 'select',
     options: departmentOptions,
     rules: [{ required: true }],
+  },
+  {
+    name: 'collaborators',
+    label: '协作人提及',
+    type: 'mention',
+    options: mentionOptions,
+    placeholder: '输入 @ 选择协作人',
   },
   {
     name: 'keyAccount',
@@ -160,5 +179,12 @@ export const formFields: FormField[] = [
     max: 1000,
     step: 10,
     placeholder: '请输入年度预算',
+  },
+  {
+    name: 'visibleDepartments',
+    label: '可见部门',
+    type: 'transfer',
+    options: departmentOptions,
+    span: 24,
   },
 ]

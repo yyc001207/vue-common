@@ -11,7 +11,7 @@
 - 表单提交弹框：`FormModal` 基于 `Modal` 与 `Form` 派生，调用 `openFormModal` 即可打开配置式表单弹框，提交时自动校验，异步提交期间按钮 loading，成功后关闭并返回提交数据，底部内置重置按钮，点击遮罩默认不关闭。
 - 表单提交抽屉：`FormDrawer` 基于 `Drawer` 与 `Form` 派生，字段配置、校验与提交流程与 `FormModal` 一致，适合字段较多、需要保留页面上下文的编辑场景。
 - 搜索表单：`SearchForm` 基于 `Form` 派生，只补充搜索/重置按钮与 `search` / `reset` 事件，字段配置、异步选项与布局直接复用 `Form`。
-- 配置式表单：`Form` 用字段配置生成输入、文本域、数字、开关、下拉、单选、多选、日期时间、级联、树选择、滑块、评分等常用控件，支持内置校验、原生规则透传、字段级显隐/禁用/赋值联动、依赖字段的异步选项与字段插槽；按钮不内置，通过 ref 暴露 `validate`、`reset`、`clearValidate`。
+- 配置式表单：`Form` 用字段配置生成输入、文本域、数字、开关、下拉、单选、多选、日期时间、级联、树选择、滑块、评分、自动填入、提及、穿梭框等常用控件，支持内置校验、原生规则透传、字段级显隐/禁用/赋值联动、依赖字段的异步选项与字段插槽；按钮不内置，通过 ref 暴露 `validate`、`reset`、`clearValidate`。
 - 查询表格：`QueryTable` 封装搜索区、工具栏、表格与分页，内部维护查询、分页、排序、列筛选与行选择状态，父组件只提供 `query` 方法与最终参数回调，并通过 ref 暴露 `refresh`、`reset`、`getParams`、`clearSelection`。单元格使用 `cell-列key` 插槽自定义，列配置 `filterField` 可把表头筛选与搜索区同名字段双向联动；开启 `fitHeight` 后表体按真实可用高度内部滚动。
 - 树形表格：`QueryTable` 支持 `tree` 模式，直接渲染 `listToTree` 生成的树数据；`src/utils/tree.ts` 提供 `listToTree`、`treeToList` 与 `dfsTree`。
 - 工具方法：防抖、节流、深拷贝、日期格式化与树工具按职责拆分在 `src/utils` 的独立文件中，业务侧直接从具体文件引入。
