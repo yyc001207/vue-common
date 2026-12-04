@@ -15,6 +15,7 @@ import type {
   SearchFieldOption,
   SearchFormValues,
 } from '../components/SearchForm/types'
+import { industryOptions } from './demo/businessData'
 import {
   searchFormColumnOptions as columnOptions,
   searchFormFields,
@@ -30,7 +31,7 @@ let industryOptionsTask: Promise<SearchFieldOption[]> | null = null
 
 /**
  * 模拟异步获取客户所属行业选项。
- * 缓存的 Promise 保证页面内只请求一次，两个表单实例共享同一份结果。
+ * 缓存的 Promise 保证页面内只请求一次，三个表单实例共享同一份结果。
  *
  * @returns 行业选项
  */
@@ -38,12 +39,7 @@ function loadIndustryOptions(): Promise<SearchFieldOption[]> {
   if (!industryOptionsTask) {
     industryOptionsTask = new Promise((resolve) => {
       setTimeout(() => {
-        resolve([
-          { label: '互联网', value: 'internet' },
-          { label: '制造业', value: 'manufacturing' },
-          { label: '金融', value: 'finance' },
-          { label: '教育', value: 'education' },
-        ])
+        resolve(industryOptions)
       }, 600)
     })
   }
@@ -55,9 +51,9 @@ const fields: SearchField[] = searchFormFields.map((field) =>
   field.name === 'industry' ? { ...field, loadOptions: loadIndustryOptions } : field,
 )
 
-const elementValues = ref<SearchFormValues>({ status: 'enabled' })
-const antValues = ref<SearchFormValues>({ status: 'enabled' })
-const naiveValues = ref<SearchFormValues>({ status: 'enabled' })
+const elementValues = ref<SearchFormValues>({ status: '合作中' })
+const antValues = ref<SearchFormValues>({ status: '合作中' })
+const naiveValues = ref<SearchFormValues>({ status: '合作中' })
 const elementResult = ref('尚未搜索')
 const antResult = ref('尚未搜索')
 const naiveResult = ref('尚未搜索')
@@ -115,7 +111,7 @@ function handleNaiveReset() {
     <header class="demo-head">
       <h1>搜索表单</h1>
       <p class="muted">
-        搜索表单基于 Form 派生，只补充搜索/重置按钮与事件；同一份字段配置通过标签切换查看三套实现，覆盖输入、数字、文本域、下拉、日期与日期范围，客户所属行业为异步选项（600ms），请求由页面统一发起。
+        搜索表单基于 Form 派生，只补充搜索/重置按钮与事件；同一份客户检索配置通过标签切换查看三套实现，覆盖客户名称、合作状态、所属部门、手机号、行业、来源、合同金额、签约日期与备注，所属行业为异步选项（600ms），请求由页面统一发起。
       </p>
     </header>
 

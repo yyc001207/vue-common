@@ -29,7 +29,7 @@ const routes: RouteRecordRaw[] = [
     path: '/demo',
     name: 'demo',
     component: () => import('../views/DemoView.vue'),
-    meta: { title: '弹框抽屉', wide: true },
+    meta: { title: '弹框抽屉', wide: true, fill: true },
   },
   {
     path: '/search-form',

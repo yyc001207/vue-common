@@ -2,7 +2,7 @@
  * @Author: Lumine-YC yyc_it@foxmail.com
  * @Date: 2026-12-01 18:10:56
  * @LastEditors: Lumine-YC yyc_it@foxmail.com
- * @LastEditTime: 2026-12-04 10:48:59
+ * @LastEditTime: 2026-12-04 16:00:00
  * @Description:
 -->
 <script setup lang="ts">
@@ -26,10 +26,10 @@ import { openModal as openModalElement } from '../components/Modal/Modal.element
 import { openModal as openModalNaive } from '../components/Modal/Modal.naive'
 import { ModalCancelError } from '../components/Modal/types'
 import type { ModalHandle, ModalOptions } from '../components/Modal/types'
-import UserTableAnt from './demo/UserTable.ant.vue'
-import UserTableElement from './demo/UserTable.element.vue'
-import UserTableNaive from './demo/UserTable.naive.vue'
-import { demoUsers } from './demo/userTableData'
+import { demoCustomers, departmentOptions } from './demo/businessData'
+import CustomerTableAnt from './demo/CustomerTable.ant.vue'
+import CustomerTableElement from './demo/CustomerTable.element.vue'
+import CustomerTableNaive from './demo/CustomerTable.naive.vue'
 
 type DemoUi = 'element' | 'ant' | 'naive'
 
@@ -46,7 +46,7 @@ interface DrawerDemoResult {
   configForm: string
 }
 
-/** 并排展示的三套实现，弹框与抽屉入口共用同一组场景 */
+/** 并排展示的三套实现，弹框与抽屉入口共用同一组客户业务场景 */
 const panels = [
   { ui: 'element' as const, title: 'Element Plus' },
   { ui: 'ant' as const, title: 'Ant Design Vue' },
@@ -67,26 +67,17 @@ const drawerResults = reactive<Record<DemoUi, DrawerDemoResult>>({
   naive: { text: '尚未调用', table: '尚未调用', configForm: '尚未调用' },
 })
 
-/** 配置式表单弹框与抽屉共用的字段配置 */
+/** 新建客户弹框与抽屉共用的字段配置 */
 const configFormFields: FormField[] = [
-  { name: 'name', label: '姓名', type: 'input', rules: [{ required: true }, { max: 10 }] },
-  {
-    name: 'department',
-    label: '所属部门',
-    type: 'select',
-    options: [
-      { label: '研发部', value: 'rd' },
-      { label: '产品部', value: 'product' },
-    ],
-    rules: [{ required: true }],
-  },
-  { name: 'joinDate', label: '入职日期', type: 'date', rules: [{ required: true }] },
-  { name: 'enabled', label: '启用状态', type: 'switch' },
+  { name: 'name', label: '客户名称', type: 'input', rules: [{ required: true }, { max: 30 }] },
+  { name: 'department', label: '所属部门', type: 'select', options: departmentOptions, rules: [{ required: true }] },
+  { name: 'signDate', label: '签约日期', type: 'date', rules: [{ required: true }] },
+  { name: 'keyAccount', label: '重点客户', type: 'switch' },
   { name: 'remark', label: '备注', type: 'textarea' },
 ]
 
-/** 配置式表单弹框与抽屉共用的初始值，重置按钮会恢复为这份数据 */
-const configFormInitialValues: FormValues = { department: 'rd', enabled: true }
+/** 新建客户弹框与抽屉共用的初始值，重置按钮会恢复为这份数据 */
+const configFormInitialValues: FormValues = { department: '研发中心', keyAccount: true }
 
 /** 根据 UI 库选择对应的 openModal 实现 */
 function openFor<T = unknown>(ui: DemoUi, options: ModalOptions<T>): ModalHandle<T> {
@@ -113,14 +104,14 @@ function openFormDrawerFor<T = unknown>(ui: DemoUi, options: FormDrawerOptions<T
 }
 
 /**
- * 根据 UI 库选择嵌入表格组件。
+ * 根据 UI 库选择嵌入的客户表格组件。
  *
  * @param ui 当前实现
  * @returns 对应 UI 库的表格组件
  */
-function userTableFor(ui: DemoUi) {
-  if (ui === 'naive') return UserTableNaive
-  return ui === 'ant' ? UserTableAnt : UserTableElement
+function customerTableFor(ui: DemoUi) {
+  if (ui === 'naive') return CustomerTableNaive
+  return ui === 'ant' ? CustomerTableAnt : CustomerTableElement
 }
 
 /** 将弹框或抽屉的取消、关闭异常转换为页面提示文案 */
@@ -131,13 +122,14 @@ function describeCancel(error: unknown): string {
   return '打开失败'
 }
 
-/** 打开文本提示弹框，确认后记录已确认，取消或关闭时记录原因 */
+/** 打开合同到期提醒弹框，确认后记录已确认，取消或关闭时记录原因 */
 async function handleTextModal(ui: DemoUi) {
   results[ui].text = '等待操作'
   try {
     await openFor(ui, {
-      title: '文本提示',
-      content: '这是一个通过函数调用打开的弹框，确认或取消后会自动卸载。',
+      title: '合同到期提醒',
+      content: '客户「杭州云启科技」的年度合同将在 7 天后到期，请及时跟进续约。',
+      confirmText: '去跟进',
     })
     results[ui].text = '已确认'
   } catch (error) {
@@ -145,13 +137,14 @@ async function handleTextModal(ui: DemoUi) {
   }
 }
 
-/** 打开文本提示抽屉，确认后记录已确认，取消或关闭时记录原因 */
+/** 打开合同到期提醒抽屉，确认后记录已确认，取消或关闭时记录原因 */
 async function handleTextDrawer(ui: DemoUi) {
   drawerResults[ui].text = '等待操作'
   try {
     await openDrawerFor(ui, {
-      title: '文本提示',
-      content: '这是一个通过函数调用打开的抽屉，确认或取消后会自动卸载。',
+      title: '合同到期提醒',
+      content: '客户「杭州云启科技」的年度合同将在 7 天后到期，请及时跟进续约。',
+      confirmText: '去跟进',
     })
     drawerResults[ui].text = '已确认'
   } catch (error) {
@@ -159,13 +152,13 @@ async function handleTextDrawer(ui: DemoUi) {
   }
 }
 
-/** 打开删除确认弹框，用 800ms 异步任务模拟删除并展示确认按钮 loading */
+/** 打开删除客户弹框，用 800ms 异步任务模拟删除并展示确认按钮 loading */
 async function handleDeleteModal(ui: DemoUi) {
   results[ui].delete = '等待确认'
   try {
     await openFor(ui, {
-      title: '删除确认',
-      content: '删除后不可恢复，确定继续吗？',
+      title: '删除客户',
+      content: '删除客户「苏州恒远精密制造」后不可恢复，确定继续吗？',
       confirmText: '删除',
       onConfirm: () =>
         new Promise<void>(resolve => {
@@ -178,15 +171,15 @@ async function handleDeleteModal(ui: DemoUi) {
   }
 }
 
-/** 打开嵌入表格的弹框，contentComponent 传入对应 UI 库的表格组件 */
+/** 打开客户列表弹框，contentComponent 传入对应 UI 库的表格组件 */
 async function handleTableModal(ui: DemoUi) {
   results[ui].table = '等待操作'
   try {
     await openFor(ui, {
-      title: '用户列表',
-      width: 720,
-      contentComponent: userTableFor(ui),
-      contentProps: { rows: demoUsers },
+      title: '客户列表',
+      width: 880,
+      contentComponent: customerTableFor(ui),
+      contentProps: { rows: demoCustomers },
       confirmText: '关闭',
       showCancel: false,
     })
@@ -196,15 +189,15 @@ async function handleTableModal(ui: DemoUi) {
   }
 }
 
-/** 打开嵌入表格的抽屉，与弹框共用同一份表格数据，可用空间更大 */
+/** 打开客户列表抽屉，与弹框共用同一份客户数据，可用空间更大 */
 async function handleTableDrawer(ui: DemoUi) {
   drawerResults[ui].table = '等待操作'
   try {
     await openDrawerFor(ui, {
-      title: '用户列表',
-      size: 720,
-      contentComponent: userTableFor(ui),
-      contentProps: { rows: demoUsers },
+      title: '客户列表',
+      size: 880,
+      contentComponent: customerTableFor(ui),
+      contentProps: { rows: demoCustomers },
       confirmText: '关闭',
       showCancel: false,
     })
@@ -214,12 +207,12 @@ async function handleTableDrawer(ui: DemoUi) {
   }
 }
 
-/** 打开配置式表单弹框，校验通过后模拟提交并返回表单数据 */
+/** 打开新建客户弹框，校验通过后模拟提交并返回表单数据 */
 async function handleConfigFormModal(ui: DemoUi) {
   results[ui].configForm = '请在弹框内填写'
   try {
     const data = await openFormModalFor<FormValues>(ui, {
-      title: '新建用户',
+      title: '新建客户',
       fields: configFormFields,
       initialValues: configFormInitialValues,
       onSubmit: async values => {
@@ -236,18 +229,18 @@ async function handleConfigFormModal(ui: DemoUi) {
         results[ui].configForm = error instanceof Error ? error.message : '提交失败'
       },
     })
-    results[ui].configForm = `提交成功，${String(data.name)} / ${String(data.department)}`
+    results[ui].configForm = `已创建，${String(data.name)} / ${String(data.department)}`
   } catch (error) {
     results[ui].configForm = describeCancel(error)
   }
 }
 
-/** 打开配置式表单抽屉，校验通过后模拟提交并返回表单数据 */
+/** 打开新建客户抽屉，校验通过后模拟提交并返回表单数据 */
 async function handleConfigFormDrawer(ui: DemoUi) {
   drawerResults[ui].configForm = '请在抽屉内填写'
   try {
     const data = await openFormDrawerFor<FormValues>(ui, {
-      title: '新建用户',
+      title: '新建客户',
       fields: configFormFields,
       initialValues: configFormInitialValues,
       onSubmit: async values => {
@@ -264,7 +257,7 @@ async function handleConfigFormDrawer(ui: DemoUi) {
         drawerResults[ui].configForm = error instanceof Error ? error.message : '提交失败'
       },
     })
-    drawerResults[ui].configForm = `提交成功，${String(data.name)} / ${String(data.department)}`
+    drawerResults[ui].configForm = `已创建，${String(data.name)} / ${String(data.department)}`
   } catch (error) {
     drawerResults[ui].configForm = describeCancel(error)
   }
@@ -276,8 +269,7 @@ async function handleConfigFormDrawer(ui: DemoUi) {
     <header class="demo-head">
       <h1>弹框抽屉</h1>
       <p class="muted">
-        Modal 与 Drawer 的 Element Plus / Ant Design Vue / Naive UI
-        三套实现并排展示，每个场景的弹框与抽屉入口放在一起；抽屉空间更大，适合承载表格等较多内容或表单，表单类默认点击遮罩不关闭。
+        同一组客户业务场景分别用三套 UI 实现；弹框适合轻量确认，抽屉空间更大，表单类默认点击遮罩不关闭。
       </p>
     </header>
 
@@ -287,48 +279,58 @@ async function handleConfigFormDrawer(ui: DemoUi) {
           <h2 class="card__title">{{ panel.title }}</h2>
         </header>
 
-        <div class="demo-block">
-          <h3 class="demo-block__title">文本提示</h3>
-          <p class="card__desc">openModal / openDrawer 的调用方式一致，确认 resolve，取消或关闭 reject，可直接对比两种容器的交互差异。</p>
-          <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleTextModal(panel.ui)">打开文本弹框</button>
-            <button type="button" class="link-button link-button--primary" @click="handleTextDrawer(panel.ui)">打开文本抽屉</button>
+        <div class="demo-scene">
+          <div class="demo-scene__head">
+            <h3 class="demo-scene__title">合同到期提醒</h3>
+            <div class="row">
+              <button type="button" class="link-button link-button--primary" @click="handleTextModal(panel.ui)">弹框</button>
+              <button type="button" class="link-button" @click="handleTextDrawer(panel.ui)">抽屉</button>
+            </div>
           </div>
-          <p class="demo-result" :title="results[panel.ui].text">弹框：{{ results[panel.ui].text }}</p>
-          <p class="demo-result" :title="drawerResults[panel.ui].text">抽屉：{{ drawerResults[panel.ui].text }}</p>
-        </div>
-
-        <div class="demo-block">
-          <h3 class="demo-block__title">删除确认（异步）</h3>
-          <p class="card__desc">
-            删除属于轻量确认，使用弹框而非抽屉；onConfirm 返回 800ms 异步任务，完成前确认按钮保持 loading，成功后关闭并 resolve。
+          <p class="demo-result">
+            <span :title="results[panel.ui].text">弹框：{{ results[panel.ui].text }}</span>
+            <span :title="drawerResults[panel.ui].text">抽屉：{{ drawerResults[panel.ui].text }}</span>
           </p>
-          <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleDeleteModal(panel.ui)">打开删除弹框</button>
-          </div>
-          <p class="demo-result" :title="results[panel.ui].delete">弹框：{{ results[panel.ui].delete }}</p>
         </div>
 
-        <div class="demo-block">
-          <h3 class="demo-block__title">嵌入表格</h3>
-          <p class="card__desc">contentComponent 传入表格组件并通过 contentProps 传数据；弹框与抽屉共用同一份表格，抽屉容量更大，适合展示更多列。</p>
-          <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleTableModal(panel.ui)">打开表格弹框</button>
-            <button type="button" class="link-button link-button--primary" @click="handleTableDrawer(panel.ui)">打开表格抽屉</button>
+        <div class="demo-scene">
+          <div class="demo-scene__head">
+            <h3 class="demo-scene__title">删除客户（异步）</h3>
+            <div class="row">
+              <button type="button" class="link-button link-button--primary" @click="handleDeleteModal(panel.ui)">弹框</button>
+            </div>
           </div>
-          <p class="demo-result" :title="results[panel.ui].table">弹框：{{ results[panel.ui].table }}</p>
-          <p class="demo-result" :title="drawerResults[panel.ui].table">抽屉：{{ drawerResults[panel.ui].table }}</p>
+          <p class="demo-result">
+            <span :title="results[panel.ui].delete">弹框：{{ results[panel.ui].delete }}</span>
+          </p>
         </div>
 
-        <div class="demo-block">
-          <h3 class="demo-block__title">配置式表单</h3>
-          <p class="card__desc">openFormModal / openFormDrawer 自动校验、提交 loading 与重置；表单类点击遮罩默认不关闭，避免误触丢失输入。</p>
-          <div class="row">
-            <button type="button" class="link-button link-button--primary" @click="handleConfigFormModal(panel.ui)">打开表单弹框</button>
-            <button type="button" class="link-button link-button--primary" @click="handleConfigFormDrawer(panel.ui)">打开表单抽屉</button>
+        <div class="demo-scene">
+          <div class="demo-scene__head">
+            <h3 class="demo-scene__title">客户列表</h3>
+            <div class="row">
+              <button type="button" class="link-button link-button--primary" @click="handleTableModal(panel.ui)">弹框</button>
+              <button type="button" class="link-button" @click="handleTableDrawer(panel.ui)">抽屉</button>
+            </div>
           </div>
-          <p class="demo-result" :title="results[panel.ui].configForm">弹框：{{ results[panel.ui].configForm }}</p>
-          <p class="demo-result" :title="drawerResults[panel.ui].configForm">抽屉：{{ drawerResults[panel.ui].configForm }}</p>
+          <p class="demo-result">
+            <span :title="results[panel.ui].table">弹框：{{ results[panel.ui].table }}</span>
+            <span :title="drawerResults[panel.ui].table">抽屉：{{ drawerResults[panel.ui].table }}</span>
+          </p>
+        </div>
+
+        <div class="demo-scene">
+          <div class="demo-scene__head">
+            <h3 class="demo-scene__title">新建客户</h3>
+            <div class="row">
+              <button type="button" class="link-button link-button--primary" @click="handleConfigFormModal(panel.ui)">弹框</button>
+              <button type="button" class="link-button" @click="handleConfigFormDrawer(panel.ui)">抽屉</button>
+            </div>
+          </div>
+          <p class="demo-result">
+            <span :title="results[panel.ui].configForm">弹框：{{ results[panel.ui].configForm }}</span>
+            <span :title="drawerResults[panel.ui].configForm">抽屉：{{ drawerResults[panel.ui].configForm }}</span>
+          </p>
         </div>
       </article>
     </section>
@@ -337,7 +339,9 @@ async function handleConfigFormDrawer(ui: DemoUi) {
 
 <style scoped>
 .demo-page {
-  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
 }
 
 .demo-head {
@@ -357,15 +361,19 @@ async function handleConfigFormDrawer(ui: DemoUi) {
 }
 
 .demo-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 .demo-card {
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 16px;
+  min-height: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
 }
 
 .demo-card__head {
@@ -376,33 +384,56 @@ async function handleConfigFormDrawer(ui: DemoUi) {
 }
 
 .demo-card__head .card__title {
-  font-size: 16px;
+  font-size: 15px;
 }
 
-.demo-block {
+.demo-scene {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
-.demo-block + .demo-block {
-  padding-top: 14px;
+.demo-scene + .demo-scene {
+  padding-top: 10px;
   border-top: 1px solid var(--vc-color-border);
 }
 
-.demo-block__title {
-  font-size: 15px;
-  line-height: 1.4;
+.demo-scene__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.demo-block .card__desc {
-  font-size: 13px;
+.demo-scene__title {
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.demo-scene .row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.demo-scene .link-button {
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .demo-result {
-  overflow: hidden;
-  font-size: 13px;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  font-size: 12px;
   color: var(--vc-color-text-secondary);
+}
+
+.demo-result span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -414,8 +445,17 @@ async function handleConfigFormDrawer(ui: DemoUi) {
 }
 
 @media (max-width: 900px) {
+  .demo-page {
+    flex: none;
+  }
+
   .demo-grid {
+    flex: none;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-card {
+    overflow: visible;
   }
 }
 </style>

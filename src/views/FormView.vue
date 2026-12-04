@@ -11,6 +11,11 @@ import FormAnt from '../components/Form/Form.ant.vue'
 import FormElement from '../components/Form/Form.element.vue'
 import FormNaive from '../components/Form/Form.naive.vue'
 import type { FormField, FormFieldOption, FormValues } from '../components/Form/types'
+import {
+  departmentOptions,
+  provinceCityMap,
+  provinceOptions,
+} from './demo/businessData'
 import { formFields as baseFields, formInitialValues } from './demo/formConfig'
 import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 import UploadFieldAnt from './demo/UploadField.ant.vue'
@@ -30,7 +35,7 @@ const cityOptionsTasks = new Map<string, Promise<FormFieldOption[]>>()
 
 /**
  * 模拟异步获取部门选项。
- * 缓存的 Promise 保证页面内只请求一次，两个表单实例共享同一份结果。
+ * 缓存的 Promise 保证页面内只请求一次，三个表单实例共享同一份结果。
  *
  * @returns 部门选项
  */
@@ -38,11 +43,7 @@ function loadDepartmentOptions(): Promise<FormFieldOption[]> {
   if (!departmentOptionsTask) {
     departmentOptionsTask = new Promise((resolve) => {
       setTimeout(() => {
-        resolve([
-          { label: '研发部', value: 'rd' },
-          { label: '产品部', value: 'product' },
-          { label: '设计部', value: 'design' },
-        ])
+        resolve(departmentOptions)
       }, 600)
     })
   }
@@ -51,7 +52,7 @@ function loadDepartmentOptions(): Promise<FormFieldOption[]> {
 
 /**
  * 模拟异步获取省份选项。
- * 缓存的 Promise 保证页面内只请求一次，两个表单实例共享同一份结果。
+ * 缓存的 Promise 保证页面内只请求一次，三个表单实例共享同一份结果。
  *
  * @returns 省份选项
  */
@@ -59,10 +60,7 @@ function loadProvinceOptions(): Promise<FormFieldOption[]> {
   if (!provinceOptionsTask) {
     provinceOptionsTask = new Promise((resolve) => {
       setTimeout(() => {
-        resolve([
-          { label: '浙江省', value: 'zhejiang' },
-          { label: '江苏省', value: 'jiangsu' },
-        ])
+        resolve(provinceOptions)
       }, 600)
     })
   }
@@ -81,17 +79,7 @@ function loadCityOptions(province: string): Promise<FormFieldOption[]> {
   if (cached) return cached
   const task = new Promise<FormFieldOption[]>((resolve) => {
     setTimeout(() => {
-      resolve(
-        province === 'zhejiang'
-          ? [
-              { label: '杭州', value: 'hangzhou' },
-              { label: '宁波', value: 'ningbo' },
-            ]
-          : [
-              { label: '南京', value: 'nanjing' },
-              { label: '苏州', value: 'suzhou' },
-            ],
-      )
+      resolve(provinceCityMap[province] ?? [])
     }, 600)
   })
   cityOptionsTasks.set(province, task)
@@ -206,7 +194,7 @@ function attachmentNames(value: unknown): string[] {
     <header class="demo-head">
       <h1>配置式表单</h1>
       <p class="muted">
-        同一份字段配置通过标签切换查看三套实现，异步选项与附件插槽均可直接操作。
+        同一份客户表单配置通过标签切换查看三套实现，异步选项与附件插槽均可直接操作。
       </p>
     </header>
 
@@ -277,7 +265,7 @@ function attachmentNames(value: unknown): string[] {
           <h2 class="card__title">Element Plus</h2>
         </header>
         <p class="demo-desc">
-          选择省份后城市选项异步加载并自动选中第一项；企业名称显隐、客户等级禁用、工号与附件插槽、表单校验均可直接操作；下方继续展示日期时间、时间、级联、树选择、滑块、评分和数字控件。
+          选择省份后城市选项异步加载并自动选中第一项；企业全称显隐、客户等级禁用、客户编号与合同附件插槽、表单校验均可直接操作；下方继续展示日期时间、时间、级联、树选择、滑块、评分和数字控件。
         </p>
         <FormElement
           ref="elementFormRef"
@@ -287,12 +275,12 @@ function attachmentNames(value: unknown): string[] {
           :row-gap="rowGap"
           :label-position="labelPosition"
         >
-          <template #field-employeeNo="{ value, disabled, setValue }">
+          <template #field-customerNo="{ value, disabled, setValue }">
             <input
               class="slot-input"
               :value="value"
               :disabled="disabled"
-              placeholder="通过字段插槽渲染"
+              placeholder="请输入客户编号"
               @input="setValue(inputValue($event))"
             />
           </template>
@@ -318,7 +306,7 @@ function attachmentNames(value: unknown): string[] {
           <h2 class="card__title">Ant Design Vue</h2>
         </header>
         <p class="demo-desc">
-          与 Element Plus 共用同一份字段配置与初始值，异步省份、城市与部门选项只请求一次，校验提示、列数切换与联动行为保持一致。
+          与 Element Plus 共用同一份客户表单配置与初始值，异步省份、城市与部门选项只请求一次，校验提示、列数切换与联动行为保持一致。
         </p>
         <FormAnt
           ref="antFormRef"
@@ -328,12 +316,12 @@ function attachmentNames(value: unknown): string[] {
           :row-gap="rowGap"
           :label-position="labelPosition"
         >
-          <template #field-employeeNo="{ value, disabled, setValue }">
+          <template #field-customerNo="{ value, disabled, setValue }">
             <input
               class="slot-input"
               :value="value"
               :disabled="disabled"
-              placeholder="通过字段插槽渲染"
+              placeholder="请输入客户编号"
               @input="setValue(inputValue($event))"
             />
           </template>
@@ -369,12 +357,12 @@ function attachmentNames(value: unknown): string[] {
           :row-gap="rowGap"
           :label-position="labelPosition"
         >
-          <template #field-employeeNo="{ value, disabled, setValue }">
+          <template #field-customerNo="{ value, disabled, setValue }">
             <input
               class="slot-input"
               :value="value"
               :disabled="disabled"
-              placeholder="通过字段插槽渲染"
+              placeholder="请输入客户编号"
               @input="setValue(inputValue($event))"
             />
           </template>

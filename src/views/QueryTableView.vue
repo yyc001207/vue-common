@@ -12,7 +12,7 @@ import QueryTableElement from '../components/QueryTable/QueryTable.element.vue'
 import QueryTableNaive from '../components/QueryTable/QueryTable.naive.vue'
 import type { QueryTableExpose, QueryTableParams } from '../components/QueryTable/types'
 import {
-  queryDemoUsers,
+  queryDemoCustomers,
   queryTableColumns,
   queryTableFields,
 } from './demo/queryTableConfig'
@@ -190,7 +190,7 @@ function resetNaive() {
           ref="elementTableRef"
           :columns="queryTableColumns"
           :fields="queryTableFields"
-          :query="queryDemoUsers"
+          :query="queryDemoCustomers"
           :toolbar-align="toolbarAlign"
           :search-columns="3"
           :page-size="20"
@@ -207,9 +207,9 @@ function resetNaive() {
           <template #cell-status="{ row }">
             <span
               class="demo-status"
-              :class="row.status === 'enabled' ? 'demo-status--enabled' : 'demo-status--disabled'"
+              :class="row.status === '合作中' ? 'demo-status--active' : 'demo-status--paused'"
             >
-              {{ row.status === 'enabled' ? '启用' : '停用' }}
+              {{ row.status }}
             </span>
           </template>
           <template #cell-amount="{ row }">{{ formatAmount(row.amount) }}</template>
@@ -251,7 +251,7 @@ function resetNaive() {
           ref="antTableRef"
           :columns="queryTableColumns"
           :fields="queryTableFields"
-          :query="queryDemoUsers"
+          :query="queryDemoCustomers"
           :toolbar-align="toolbarAlign"
           :search-columns="3"
           :page-size="20"
@@ -268,9 +268,9 @@ function resetNaive() {
           <template #cell-status="{ row }">
             <span
               class="demo-status"
-              :class="row.status === 'enabled' ? 'demo-status--enabled' : 'demo-status--disabled'"
+              :class="row.status === '合作中' ? 'demo-status--active' : 'demo-status--paused'"
             >
-              {{ row.status === 'enabled' ? '启用' : '停用' }}
+              {{ row.status }}
             </span>
           </template>
           <template #cell-amount="{ row }">{{ formatAmount(row.amount) }}</template>
@@ -312,7 +312,7 @@ function resetNaive() {
           ref="naiveTableRef"
           :columns="queryTableColumns"
           :fields="queryTableFields"
-          :query="queryDemoUsers"
+          :query="queryDemoCustomers"
           :toolbar-align="toolbarAlign"
           :search-columns="3"
           :page-size="20"
@@ -331,9 +331,9 @@ function resetNaive() {
           <template #cell-status="{ row }">
             <span
               class="demo-status"
-              :class="row.status === 'enabled' ? 'demo-status--enabled' : 'demo-status--disabled'"
+              :class="row.status === '合作中' ? 'demo-status--active' : 'demo-status--paused'"
             >
-              {{ row.status === 'enabled' ? '启用' : '停用' }}
+              {{ row.status }}
             </span>
           </template>
           <template #cell-amount="{ row }">{{ formatAmount(row.amount) }}</template>
@@ -482,12 +482,12 @@ function resetNaive() {
   line-height: 1.6;
 }
 
-.demo-status--enabled {
+.demo-status--active {
   color: #1f7a3d;
   background: rgba(47, 158, 68, 0.12);
 }
 
-.demo-status--disabled {
+.demo-status--paused {
   color: #b02a2a;
   background: rgba(214, 69, 69, 0.12);
 }

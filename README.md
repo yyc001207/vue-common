@@ -59,7 +59,7 @@ pnpm preview
 
 ## 演示方式
 
-演示工程同时安装并注册 Element Plus、Ant Design Vue 与 Naive UI：`src/main.ts` 引入 Element Plus 与 Ant Design Vue 的样式并注册这两个库，通过 `NConfigProvider` 提供 Naive UI 中文语言包，`DemoView` 并排演示 Modal / Drawer（文本、异步删除、嵌入表格与配置式表单）三套实现，`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 通过标签切换演示对应组件的三套实现，不需要环境变量切换。
+演示工程同时安装并注册 Element Plus、Ant Design Vue 与 Naive UI：`src/main.ts` 引入 Element Plus 与 Ant Design Vue 的样式并注册这两个库，通过 `NConfigProvider` 提供 Naive UI 中文语言包，`DemoView` 并排演示 Modal / Drawer（合同提醒、删除客户、客户列表与新建客户）三套实现，`SearchFormView`、`FormView`、`QueryTableView` 与 `TreeTableView` 通过标签切换演示对应组件的三套实现，不需要环境变量切换。各演示页共用 `src/views/demo/businessData.ts` 中的客户、部门与选项数据，呈现同一套客户管理系统的业务场景。
 
 ## 目录结构
 
@@ -128,14 +128,14 @@ vue-common/
 │   │   └── tree.ts            # listToTree / treeToList / dfsTree
 │   ├── views/                 # 页面组件
 │   │   ├── demo/
-│   │   │   ├── queryTableConfig.ts # 表格演示的字段、列与模拟查询
-│   │   │   ├── treeTableConfig.ts  # 树形表格演示数据与列配置
-│   │   │   ├── searchFormConfig.ts # 搜索表单演示配置
-│   │   │   ├── formConfig.ts       # 配置式表单演示配置
-│   │   │   ├── userTableData.ts    # 嵌入表格演示数据
-│   │   │   ├── UserTable.element.vue # ElTable 嵌入表格示例
-│   │   │   ├── UserTable.ant.vue   # Ant Table 嵌入表格示例
-│   │   │   ├── UserTable.naive.vue # NDataTable 嵌入表格示例
+│   │   │   ├── businessData.ts     # 客户管理系统的共享业务数据与选项
+│   │   │   ├── queryTableConfig.ts # 客户表格的字段、列与模拟查询
+│   │   │   ├── treeTableConfig.ts  # 组织架构搜索与列配置
+│   │   │   ├── searchFormConfig.ts # 客户搜索表单配置
+│   │   │   ├── formConfig.ts       # 客户配置式表单配置
+│   │   │   ├── CustomerTable.element.vue # ElTable 客户列表示例
+│   │   │   ├── CustomerTable.ant.vue   # Ant Table 客户列表示例
+│   │   │   ├── CustomerTable.naive.vue # NDataTable 客户列表示例
 │   │   │   ├── UploadField.element.vue # ElUpload 字段插槽示例
 │   │   │   ├── UploadField.ant.vue # Ant Upload 字段插槽示例
 │   │   │   ├── UploadField.naive.vue # NUpload 字段插槽示例

@@ -18,12 +18,9 @@ import type {
 import type { SearchFormValues } from '../components/SearchForm/types'
 import { dfsTree, listToTree, treeToList } from '../utils/tree'
 import type { TreeNode } from '../utils/tree'
-import {
-  demoDepartments,
-  treeSearchFields,
-  treeTableColumns,
-} from './demo/treeTableConfig'
-import type { DemoDepartment } from './demo/treeTableConfig'
+import { departmentRows } from './demo/businessData'
+import type { DemoDepartment } from './demo/businessData'
+import { treeSearchFields, treeTableColumns } from './demo/treeTableConfig'
 import UiLibraryTabs from './demo/UiLibraryTabs.vue'
 
 type DemoUi = 'element' | 'ant' | 'naive'
@@ -37,7 +34,7 @@ const elementLog = ref('尚未发起查询')
 const antLog = ref('尚未发起查询')
 const naiveLog = ref('尚未发起查询')
 
-const treeData = listToTree(demoDepartments)
+const treeData = listToTree(departmentRows)
 const restoredList = treeToList(treeData)
 
 /** DFS 收集节点名称与深度，用于展示遍历结果统计 */
@@ -195,7 +192,7 @@ function resetNaive() {
         扁平列表经 listToTree 转成树后交给 QueryTable 的 tree 模式；搜索区、工具栏与列表页一致，通过标签切换查看三套实现，表体按卡片真实高度滚动。
       </p>
       <p class="muted demo-summary">
-        平铺 {{ demoDepartments.length }} 条 · 根节点 {{ treeData.length }} 个 · treeToList {{ restoredList.length }} 条 · DFS {{ dfsResults.length }} 个节点 · 最大深度 {{ maxDepth }}（{{ depthSummary }}）
+        平铺 {{ departmentRows.length }} 条 · 根节点 {{ treeData.length }} 个 · treeToList {{ restoredList.length }} 条 · DFS {{ dfsResults.length }} 个节点 · 最大深度 {{ maxDepth }}（{{ depthSummary }}）
       </p>
     </header>
 

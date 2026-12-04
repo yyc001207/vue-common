@@ -2,7 +2,7 @@
  * @Author: Lumine-YC yyc_it@foxmail.com
  * @Date: 2026-12-02 15:43:26
  * @LastEditors: Lumine-YC yyc_it@foxmail.com
- * @LastEditTime: 2026-12-04 10:50:50
+ * @LastEditTime: 2026-12-04 16:00:00
  * @Description:
  */
 import type {
@@ -11,89 +11,30 @@ import type {
   QueryTableResult,
 } from '../../components/QueryTable/types'
 import type { SearchField } from '../../components/SearchForm/types'
-
-/** 演示页使用的客户数据结构 */
-export type DemoUser = {
-  id: number
-  name: string
-  department: string
-  role: string
-  status: 'enabled' | 'disabled'
-  amount: number
-  createdAt: string
-}
-
-const departmentOptions = [
-  { label: '研发部', value: '研发部' },
-  { label: '产品部', value: '产品部' },
-  { label: '设计部', value: '设计部' },
-  { label: '市场部', value: '市场部' },
-]
-
-const statusOptions = [
-  { label: '启用', value: 'enabled' },
-  { label: '停用', value: 'disabled' },
-]
+import {
+  customerStatusOptions,
+  demoCustomers,
+  departmentOptions,
+} from './businessData'
+import type { DemoCustomer } from './businessData'
 
 const departmentFilters = departmentOptions.map((option) => ({
   text: option.label,
   value: option.value,
 }))
 
-const statusFilters = statusOptions.map((option) => ({
+const statusFilters = customerStatusOptions.map((option) => ({
   text: option.label,
   value: option.value,
-}))
-
-const names = [
-  '张伟',
-  '王芳',
-  '李娜',
-  '刘洋',
-  '陈静',
-  '杨磊',
-  '赵敏',
-  '黄鹏',
-  '周欣',
-  '吴昊',
-  '徐薇',
-  '孙浩',
-  '马颖',
-  '朱峰',
-  '胡月',
-  '郭强',
-  '何雪',
-  '林涛',
-  '高洁',
-  '罗鑫',
-  '郑爽',
-  '梁宇',
-  '谢婷',
-  '宋鹏',
-  '唐婉',
-  '韩驰',
-]
-
-const roles = ['客户经理', '售前顾问', '售后支持', '商务专员']
-
-/** 生成固定可复现的演示数据，避免每次刷新数据变化 */
-export const demoUsers: DemoUser[] = names.map((name, index) => ({
-  id: index + 1,
-  name,
-  department: departmentOptions[index % departmentOptions.length].value,
-  role: roles[index % roles.length],
-  status: index % 4 === 0 ? 'disabled' : 'enabled',
-  amount: 12000 + index * 3500,
-  createdAt: `2026-${String((index % 9) + 1).padStart(2, '0')}-${String((index % 27) + 1).padStart(2, '0')} 10:${String(index % 60).padStart(2, '0')}:00`,
 }))
 
 /** 搜索区字段配置，直接复用 SearchForm 的字段类型 */
 export const queryTableFields: SearchField[] = [
   {
     name: 'keyword',
-    label: '关键词',
+    label: '客户关键词',
     type: 'input',
-    placeholder: '请输入客户姓名',
+    placeholder: '请输入客户名称或客户经理',
   },
   {
     name: 'department',
@@ -103,9 +44,9 @@ export const queryTableFields: SearchField[] = [
   },
   {
     name: 'status',
-    label: '客户状态',
+    label: '合作状态',
     type: 'select',
-    options: statusOptions,
+    options: customerStatusOptions,
   },
 ]
 
@@ -113,29 +54,35 @@ export const queryTableFields: SearchField[] = [
 export const queryTableColumns: QueryTableColumn[] = [
   {
     key: 'name',
-    title: '客户姓名',
+    title: '客户名称',
     dataIndex: 'name',
-    minWidth: 120,
+    minWidth: 200,
     sortable: true,
     ellipsis: true,
+  },
+  {
+    key: 'industry',
+    title: '所属行业',
+    dataIndex: 'industry',
+    minWidth: 100,
   },
   {
     key: 'department',
     title: '所属部门',
     dataIndex: 'department',
-    minWidth: 120,
+    minWidth: 110,
     filters: departmentFilters,
     filterField: 'department',
   },
   {
-    key: 'role',
-    title: '角色',
-    dataIndex: 'role',
-    minWidth: 130,
+    key: 'owner',
+    title: '客户经理',
+    dataIndex: 'owner',
+    minWidth: 100,
   },
   {
     key: 'status',
-    title: '状态',
+    title: '合作状态',
     dataIndex: 'status',
     width: 110,
     align: 'center',
@@ -174,9 +121,9 @@ export const queryTableColumns: QueryTableColumn[] = [
  * @param field 排序字段
  * @returns 比较结果
  */
-function compareField(left: DemoUser, right: DemoUser, field: string): number {
-  const leftValue = left[field as keyof DemoUser]
-  const rightValue = right[field as keyof DemoUser]
+function compareField(left: DemoCustomer, right: DemoCustomer, field: string): number {
+  const leftValue = left[field as keyof DemoCustomer]
+  const rightValue = right[field as keyof DemoCustomer]
   if (typeof leftValue === 'number' && typeof rightValue === 'number') {
     return leftValue - rightValue
   }
@@ -189,9 +136,9 @@ function compareField(left: DemoUser, right: DemoUser, field: string): number {
  * @param params 组件内部维护的最终查询参数
  * @returns 当前页数据与总条数
  */
-export async function queryDemoUsers(
+export async function queryDemoCustomers(
   params: QueryTableParams,
-): Promise<QueryTableResult<DemoUser>> {
+): Promise<QueryTableResult<DemoCustomer>> {
   await new Promise<void>((resolve) => {
     setTimeout(resolve, 400)
   })
@@ -202,8 +149,8 @@ export async function queryDemoUsers(
   const departmentFilter = params.filters.department ?? []
   const statusFilter = params.filters.status ?? []
 
-  let rows = demoUsers.filter((item) => {
-    if (keyword && !item.name.includes(keyword)) return false
+  let rows = demoCustomers.filter((item) => {
+    if (keyword && !item.name.includes(keyword) && !item.owner.includes(keyword)) return false
     if (department && item.department !== department) return false
     if (status && item.status !== status) return false
     if (departmentFilter.length > 0 && !departmentFilter.includes(item.department)) return false
