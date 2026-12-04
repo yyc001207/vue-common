@@ -686,6 +686,16 @@ defineExpose({ validate, reset, clearValidate })
   margin-bottom: 0;
 }
 
+/* Naive 默认给校验信息预留 24px 高度，行间距会被放大；这里改为按内容占位 */
+.config-form :deep(.n-form-item-feedback-wrapper) {
+  min-height: 0;
+  padding: 0;
+}
+
+.config-form :deep(.n-form-item-feedback) {
+  padding: 4px 0 0 2px;
+}
+
 .config-form :deep(.n-select) {
   transition: opacity 0.2s ease;
 }
