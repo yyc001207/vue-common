@@ -2,7 +2,7 @@
 
 通用查询表格，固定结构从上到下为：搜索区 → 工具栏 → 表格与分页。组件内部维护搜索值、页码、每页条数、排序、列筛选与行选择状态，父组件只需要提供数据查询方法 `query`，并通过 `@query-change` 处理最终查询参数。
 
-列表与树形共用同一套参数、事件、插槽与暴露方法，仅通过 `tree` 切换数据形态，因此写在同一个文档中。
+列表与树形共用同一套 props、事件、插槽与暴露方法，仅通过 `tree` 切换数据形态，因此写在同一个文档中。
 
 搜索区直接复用 `SearchForm`，而 `SearchForm` 由 `Form` 派生，因此复制 `QueryTable` 时需要同时复制 `SearchForm` 与 `Form` 目录。
 
@@ -11,9 +11,9 @@
 - Naive UI 实现：[QueryTable.naive.vue](../../src/components/QueryTable/QueryTable.naive.vue)
 - 共享类型：[types.ts](../../src/components/QueryTable/types.ts)
 
-## 参数
+## props
 
-| 参数 | 类型 | 默认值 | 说明 |
+| props | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | columns | QueryTableColumn[] | - | 列配置 |
 | query | (params: QueryTableParams) => Promise\<QueryTableResult\<Row\>\> | - | 数据查询方法，组件只负责调用 |
@@ -56,7 +56,7 @@
 
 ## 单元格插槽
 
-列内容通过动态插槽自定义，插槽名为 `cell-列key`，作用域参数为 `{ row, index }`；未提供插槽时按 `dataIndex` 输出文本。单元格内容统一由插槽维护，不提供 render 配置。Naive UI 的 `NDataTable` 本身只能用 render 渲染单元格，`QueryTable.naive.vue` 已在内部把 render 转发到同名插槽，对外 API 与另外两套完全一致。
+列内容通过动态插槽自定义，插槽名为 `cell-列key`，作用域 props 为 `{ row, index }`；未提供插槽时按 `dataIndex` 输出文本。单元格内容统一由插槽维护，不提供 render 配置。Naive UI 的 `NDataTable` 本身只能用 render 渲染单元格，`QueryTable.naive.vue` 已在内部把 render 转发到同名插槽，对外 API 与另外两套完全一致。
 
 ```vue
 <QueryTable :columns="columns" :query="fetchUsers">
@@ -250,7 +250,7 @@ function handleSelectionChange(rows: User[]) {
 </template>
 ```
 
-Ant Design Vue 版本只需要把导入路径换成 `QueryTable.ant.vue`，Naive UI 版本换成 `QueryTable.naive.vue`，其余参数、事件、插槽与暴露方法完全一致。
+Ant Design Vue 版本只需要把导入路径换成 `QueryTable.ant.vue`，Naive UI 版本换成 `QueryTable.naive.vue`，其余 props、事件、插槽与暴露方法完全一致。
 
 ## 树形模式
 

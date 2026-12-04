@@ -7,9 +7,9 @@
 - Naive UI 实现：[Form.naive.vue](../../src/components/Form/Form.naive.vue)
 - 共享类型：[types.ts](../../src/components/Form/types.ts)
 
-## 参数
+## props
 
-| 参数 | 类型 | 默认值 | 说明 |
+| props | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | fields | FormField[] | - | 字段配置 |
 | modelValue | Record<string, string \| number \| boolean \| string[] \| undefined> | {} | 表单值，支持 v-model |
@@ -174,9 +174,9 @@ const fields: FormField[] = [
 
 ## 字段插槽
 
-配置覆盖不了的控件，用 `#field-<name>` 具名插槽替换该字段的默认控件，插槽参数如下：
+配置覆盖不了的控件，用 `#field-<name>` 具名插槽替换该字段的默认控件，插槽 props 如下：
 
-| 参数 | 类型 | 说明 |
+| props | 类型 | 说明 |
 | --- | --- | --- |
 | field | FormField | 当前字段配置 |
 | value | string \| number \| boolean \| string[] \| undefined | 当前字段值 |

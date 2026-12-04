@@ -172,7 +172,7 @@ vue-common/
 7. 目标项目安装并注册对应 UI 库，引入对应样式；Naive UI 使用 CSS-in-JS，无需引入样式文件。
 8. 放入目标项目组件目录，调整 `import` 路径即可调用。
 
-组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细参数与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[Drawer](./docs/components/drawer.md)、[FormModal](./docs/components/form-modal.md)、[FormDrawer](./docs/components/form-drawer.md)、[SearchForm](./docs/components/search-form.md)、[Form](./docs/components/form.md) 与 [QueryTable](./docs/components/query-table.md)。
+组件实现不依赖 `src/main.ts`、store 或本工程的路径别名，无需整体迁移工程。详细 props 与用法见 [组件文档索引](./docs/components/README.md)，各组件文档为 [Modal](./docs/components/modal.md)、[Drawer](./docs/components/drawer.md)、[FormModal](./docs/components/form-modal.md)、[FormDrawer](./docs/components/form-drawer.md)、[SearchForm](./docs/components/search-form.md)、[Form](./docs/components/form.md) 与 [QueryTable](./docs/components/query-table.md)。
 
 ## 开发约定
 

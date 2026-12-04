@@ -20,9 +20,9 @@
 
 取消或关闭时 reject 的是 `ModalCancelError`（定义见 [Modal types.ts](../../src/components/Modal/types.ts)），`reason` 为 `cancel` 表示点击取消按钮，为 `close` 表示关闭按钮、遮罩或 ESC。
 
-## 参数
+## props
 
-| 参数 | 类型 | 默认值 | 说明 |
+| props | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | title | string | - | 弹框标题 |
 | fields | FormField[] | - | 表单字段配置，必填，复用 Form 的字段类型与校验规则 |

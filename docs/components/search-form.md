@@ -7,9 +7,9 @@
 - Naive UI 实现：[SearchForm.naive.vue](../../src/components/SearchForm/SearchForm.naive.vue)（组合 [Form.naive.vue](../../src/components/Form/Form.naive.vue)）
 - 共享类型：[types.ts](../../src/components/SearchForm/types.ts)（复用 Form 的字段与值类型）
 
-## 参数
+## props
 
-| 参数 | 类型 | 默认值 | 说明 |
+| props | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | fields | SearchField[] | - | 字段配置，直接复用 FormField |
 | modelValue | Record<string, string \| number \| boolean \| string[] \| undefined> | {} | 表单值，支持 v-model |
