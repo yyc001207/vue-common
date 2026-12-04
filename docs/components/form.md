@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | name | string | 是 | 字段名，作为 modelValue 的 key，同一份配置内需唯一 |
 | label | string | 是 | 标签文案 |
-| type | input \| textarea \| number \| switch \| select \| radio \| checkbox \| date \| dateRange \| datetime \| time \| cascader \| treeSelect \| slider \| rate \| autocomplete \| mention \| transfer | 是 | 控件类型 |
+| type | input \| textarea \| number \| switch \| select \| radio \| checkbox \| date \| dateRange \| datetime \| time \| cascader \| treeSelect \| slider \| rate \| autocomplete \| mention \| transfer | 是 | 字段类型 |
 | placeholder | string | 否 | 占位提示，未设置时按类型自动生成 |
 | span | number | 否 | 字段占用的栅格数，未设置时按 columnCount 均分，范围 1-24 |
 | min | number | 否 | 最小值，number / slider 使用；slider 默认 0 |

@@ -74,7 +74,7 @@ export interface FormField {
   name: string
   /** 标签文案 */
   label: string
-  /** 控件类型 */
+  /** 字段类型 */
   type: FormFieldType
   /** 占位提示，未设置时按字段类型自动生成 */
   placeholder?: string
